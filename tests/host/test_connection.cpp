@@ -15,7 +15,7 @@ bool taskCreationFails = false;
 namespace {
 
 std::atomic<KeyFile> keyFile{KeyFile::Present};
-std::atomic<bool> registered{false};
+std::atomic<Registration> known{Registration::None};
 std::atomic<bool> savingFails{false};
 
 bool waitFor(const TailscaleConnection& c, const ConnectionState state) {
@@ -37,10 +37,10 @@ bool reconnect(TailscaleConnection& c) {
   return false;
 }
 
-void reset(const KeyFile file, const bool isKnown) {
+void reset(const KeyFile file, const bool isRegistered) {
   fake.reset();
   keyFile = file;
-  registered = isKnown;
+  known = isRegistered ? Registration::Registered : Registration::None;
   savingFails = false;
 }
 
@@ -50,7 +50,7 @@ void testKeyIsUsedOnce(TailscaleConnection& c) {
   check(c.status().address != 0, "has an address");
   check(!c.connect(), "second connect is refused");
   vTaskDelay(10);
-  check(registered && keyFile == KeyFile::Missing, "registered, and the key file is erased");
+  check(known == Registration::Registered && keyFile == KeyFile::Missing, "registered, and the key file is erased");
   check(*fake.lastKey == '\0', "and the key is gone from memory");
   c.disconnect();
   check(waitFor(c, ConnectionState::Off) && fake.liveHandles == 0, "disconnect releases MicroLink");
@@ -95,17 +95,44 @@ void testFailures(TailscaleConnection& c) {
   reset(KeyFile::Present, true);
   fake.state = ML_STATE_AUTH_FAILED;
   expectFailure(c, ConnectionError::KeyRejected, "key rejected");
-  check(!registered && keyFile == KeyFile::Present, "a rejected device needs a key again");
-  reset(KeyFile::Missing, true);
-  fake.state = ML_STATE_NEEDS_LOGIN;
-  expectFailure(c, ConnectionError::KeyMissing, "registration expired");
-
+  check(known == Registration::None && keyFile == KeyFile::Present, "a rejected device needs a key again");
   reset(KeyFile::Missing, true);
   vTaskDelay(10);
   taskCreationFails = true;
   check(!c.connect() && c.status().error == ConnectionError::StartFailed, "no memory for the task");
   taskCreationFails = false;
   check(reconnect(c) && waitFor(c, ConnectionState::Connected), "recovers");
+  c.disconnect();
+  check(waitFor(c, ConnectionState::Off), "off");
+}
+
+// Until 0.6.0 an expired registration looked like a missing key, and a new key was not accepted.
+void testExpiredRegistration(TailscaleConnection& c) {
+  reset(KeyFile::Missing, true);
+  fake.state = ML_STATE_NEEDS_LOGIN;
+  expectFailure(c, ConnectionError::RegistrationExpired, "registration expired");
+  check(known == Registration::Expired, "remembers that it expired");
+  expectFailure(c, ConnectionError::RegistrationExpired, "says so again without a new key");
+  check(fake.nodeKeysForgotten == 0, "and keeps the device key, which the owner may renew");
+
+  fake.state = ML_STATE_CONNECTED;
+  check(reconnect(c) && waitFor(c, ConnectionState::Connected), "connects without a key once it was renewed");
+  vTaskDelay(10);
+  check(known == Registration::Registered && fake.nodeKeysForgotten == 0, "registered again, same device key");
+  c.disconnect();
+  check(waitFor(c, ConnectionState::Off), "off");
+
+  known = Registration::Expired;
+  keyFile = KeyFile::Present;
+  fake.state = ML_STATE_REGISTERING;
+  check(reconnect(c), "starts with a new key");
+  c.cancel();
+  check(waitFor(c, ConnectionState::Failed) && fake.nodeKeysForgotten == 1, "a new device key for the new key");
+  fake.state = ML_STATE_CONNECTED;
+  check(reconnect(c) && waitFor(c, ConnectionState::Connected), "connects after an interruption");
+  vTaskDelay(10);
+  check(fake.nodeKeysForgotten == 1, "with the same device key, because the auth key may be used up");
+  check(known == Registration::Registered && keyFile == KeyFile::Missing, "registered, and the key file is erased");
   c.disconnect();
   check(waitFor(c, ConnectionState::Off), "off");
 }
@@ -140,11 +167,11 @@ void testMicrolinkNeverStops(TailscaleConnection& c) {
 }  // namespace
 
 namespace tailscale {
-bool isRegistered() { return registered; }
+Registration registration() { return known; }
 uint16_t relayRegion() { return 11; }
-bool setRegistered(const bool value) {
+bool setRegistration(const Registration value) {
   if (savingFails) return false;
-  registered = value;
+  known = value;
   return true;
 }
 KeyFile readKeyFile(std::string& key) {
@@ -164,6 +191,7 @@ int main() {
   testKeyIsKeptWhenRegistrationIsNotSaved(c);
   testCycles(c);
   testFailures(c);
+  testExpiredRegistration(c);
   testCancel(c);
   testMicrolinkNeverStops(c);
   vTaskDelay(50);  // Let the last worker thread end

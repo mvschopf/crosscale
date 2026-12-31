@@ -1,14 +1,15 @@
-# Architecture of Crosscale
+# Architecture of CrosScale
 
 ## Modules
 
 | Module | Files | Responsibility |
 | --- | --- | --- |
-| Screens | `module/tailscale_ui` | Show state and IP, offer on/off, connect, disconnect and the relay region. Know only the controller and the settings. |
+| Screens | `module/tailscale_ui` | Show state and IP, offer on/off, connect, disconnect, the relay region and the connection test. Know only the controller, the settings and `ServerCheck`. |
 | Connection controller | `TailscaleConnection`, `ConnectionMachine` | The controller owns the worker task and the adapter. The state machine holds every rule and has no hardware code. |
 | Settings and key | `TailscaleSettings`, `RelayRegion`, `AuthKey` | Saved flags and relay region, the list of regions, reading, checking and erasing the key file. Know nothing about networks. |
 | Boot guard | `module/boot_guard` | Returns to the previous firmware after three crashes while starting. Knows nothing about Tailscale. |
 | Updates | `module/updates` | `Release` knows the names and the order of versions. `VerifiedFetch` downloads over HTTPS and checks the server. CrossPoint's own update function does the rest. |
+| Way to the server | `SyncGuard`, `ServerCheck`, `ServerAddress`, `TunnelRoute` | `SyncGuard` decides if a sync request may leave. `ServerCheck` tries a connection for "Test connection". The others read URLs and ask lwIP whether the tunnel is in use. |
 | Branding | `module/branding` | The logo and the name. `scripts/make_logo.py` generates `Logo.h` from `crosscale-icon.svg`. No behavior. |
 | MicroLink adapter | `MicrolinkAdapter`, `PeerProbe`, `LinkState` | Starts, watches and stops MicroLink. `PeerProbe` tells when the peers can be reached. |
 | Names | `NameResolver`, `NameRoutes`, `DnsMessage` | Look up names at the tailnet's DNS servers. Get the list of servers from the adapter. With it, the only code that includes `microlink.h`. |
@@ -52,7 +53,7 @@ therefore a saved on/off setting:
 
 1. A CrossPoint feature opens the Wi-Fi screen, which joins a network.
 2. If Tailscale is on, our connection screen opens and waits up to 30 seconds. The user can skip it. A failure
-   shows its reason and the feature continues without Tailscale. Leaving the screen without a connection cancels the attempt.
+   shows its reason and the feature continues without Tailscale, except sync (decision 24). Leaving the screen without a connection cancels the attempt.
 3. The feature runs. When it closes, CrossPoint's own restart ends Wi-Fi and the tunnel.
 
 On the way to sleep the wait is at most 30 seconds and no screen opens. It usually takes a few seconds; the limit covers
@@ -153,7 +154,7 @@ from ESP-IDF's menuconfig, which this prebuilt core does not offer;
       CrossPoint's internet functions would stop with it.
     - Names under `tailscale.com` never use the tunnel, because MicroLink needs them to bring it back. Written addresses, which lwIP
       also passes on, are left alone.
-22. **"Check for Updates" looks for Crosscale, not CrossPoint** (since 0.5.0). An official update would remove Tailscale. The address of
+22. **"Check for Updates" looks for CrosScale, not CrossPoint** (since 0.5.0). An official update would remove Tailscale. The address of
     the releases is in `integration/platformio.local.ini`. CrossPoint's names per model stay, so one release can serve several models.
     - CrossPoint's downloads accept any certificate, so whoever controls the Wi-Fi could answer in GitHub's place with a false firmware.
       `VerifiedFetch` uses ESP-IDF's HTTPS client and its list of public authorities, which the firmware already had for the relay.
@@ -162,11 +163,26 @@ from ESP-IDF's menuconfig, which this prebuilt core does not offer;
     - The update does not start the tunnel. GitHub needs none, and an update must work even if Tailscale does not.
     - TLS uses external memory, as in decision 9. With internal memory only, 15 KB were left in the emulator instead of 56.
     - The other application area is erased while the download arrives, not before. If GitHub cannot be reached, nothing is lost.
-    - After an update, the area that the boot guard returns to holds the Crosscale version that made the update, not the official firmware.
-23. **Crosscale shows its own version, but still presents itself to other software as CrossPoint 2.1.0** (since 0.6.0). The start screen,
-    Settings, About, the crash report and the web page show the Crosscale version. The `version` field of `/api/status`, the User-Agent of
+    - After an update, the area that the boot guard returns to holds the CrosScale version that made the update, not the official firmware.
+23. **CrosScale shows its own version, but still presents itself to other software as CrossPoint 2.1.0** (since 0.6.0). The start screen,
+    Settings, About, the crash report and the web page show the CrosScale version. The `version` field of `/api/status`, the User-Agent of
     requests and the version given to plugins stay CrossPoint's, because servers, apps and plugins use them to decide what the reader
     can do. The field `crosscaleVersion` in `/api/status` is new. About and the web page name both versions, and credit CrossPoint.
+24. **Sync waits for the tunnel** (since 0.7.0). With Tailscale on, a request with the sync password goes to a server of the tailnet only
+    through the tunnel. `SyncGuard` is asked before each request, not once per sync, because the tunnel can end in between.
+    - The question goes to lwIP's routing and not to the connection state: when the last session with a peer ends, lwIP uses the Wi-Fi
+      although the state may still be `Connected`.
+    - An address in `100.64.0.0/10` belongs to the tailnet. For a name, only the tailnet's own DNS server can tell, and it cannot be
+      asked without the tunnel. The reader therefore remembers where the last server was. A name that it has never seen with the
+      tunnel up waits too. A server outside the tailnet is not held back once it was reached with the tunnel up.
+    - Catalogs and plugins are not covered: CrossPoint contacts them as before.
+25. **An expired registration has its own state** (since 0.7.0). Tailscale then answers a registration with `NodeKeyExpired` and otherwise
+    like a success, which MicroLink did not notice. A new auth key is accepted only with a new device key, so the reader makes one, but
+    only when it knows that the old one expired: a one-time key that was already used needs the same device key to work again. The machine
+    key stays, so the reader keeps its entry and its address. Without a new key the reader still tries, because the owner may have
+    renewed the registration in the admin console.
+26. **"Test connection" opens a connection and sends nothing.** It uses the sync server, or the first catalog if sync is not set up. It
+    does not check the path or the password; "Authenticate" does.
 
 ## Limits
 

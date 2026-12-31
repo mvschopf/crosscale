@@ -1,6 +1,6 @@
 # Publishing a version
 
-Readers with Crosscale 0.5.0 or newer look for updates in the releases of <https://github.com/mvschopf/crosscale>. Whatever is
+Readers with CrosScale 0.5.0 or newer look for updates in the releases of <https://github.com/mvschopf/crosscale>. Whatever is
 published there as the latest release is offered to every reader, so publish a version only after trying it on a real one.
 
 ## Before the first release
@@ -14,6 +14,7 @@ published there as the latest release is offered to every reader, so publish a v
    and the rest as its text. The license of the firmware (GPLv3) asks for the complete source.
 2. On the repository's page, open **Releases**, then **Draft a new release**.
 3. In the tag field, type only the version, such as `0.5.0`, and choose to create that tag. Use the same text as the title.
+   A "v" in front, as in `v0.6.0`, works too: a program that publishes releases may add it.
 4. Paste the newest entry of [CHANGELOG.md](../CHANGELOG.md) as the description, without its heading.
 5. Attach the `.bin` as it was delivered, **without renaming it**. Wait until the upload ends.
 6. Leave "Set as a pre-release" off and "Set as the latest release" on. Then publish.
@@ -22,7 +23,7 @@ published there as the latest release is offered to every reader, so publish a v
 
 | Part | Format | Example |
 | --- | --- | --- |
-| Tag | Three numbers, higher than the installed version | `0.5.0` |
+| Tag | Three numbers, higher than the installed version, with or without a "v" in front | `0.5.0` |
 | File | `crosscale-<version>-<model>.bin` | `crosscale-0.5.0-x4pro.bin` |
 
 One release can hold a file for each reader model. Each reader takes only the file with its own model name, and also stops if the

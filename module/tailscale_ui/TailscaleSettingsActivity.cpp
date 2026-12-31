@@ -13,6 +13,7 @@
 #include "RelayRegionActivity.h"
 #include "SilentRestart.h"
 #include "TailscaleScreens.h"
+#include "TestConnectionActivity.h"
 #include "activities/network/WifiSelectionActivity.h"
 #include "components/UITheme.h"
 
@@ -52,13 +53,14 @@ void TailscaleSettingsActivity::refreshKeyState() {
   std::string key;
   keyFile = readKeyFile(key);
   wipe(key);
-  registered = isRegistered();
+  known = registration();
 }
 
 const char* TailscaleSettingsActivity::keyText() const {
   if (keyFile == KeyFile::Present) return tr(STR_TAILSCALE_KEY_FOUND);
   if (keyFile == KeyFile::Invalid) return tr(STR_TAILSCALE_KEY_INVALID);
-  return registered ? tr(STR_TAILSCALE_KEY_NOT_NEEDED) : tr(STR_TAILSCALE_KEY_MISSING);
+  if (known == Registration::Expired) return tr(STR_TAILSCALE_KEY_EXPIRED);
+  return known == Registration::Registered ? tr(STR_TAILSCALE_KEY_NOT_NEEDED) : tr(STR_TAILSCALE_KEY_MISSING);
 }
 
 bool TailscaleSettingsActivity::tunnelInUse() const {
@@ -81,6 +83,7 @@ void TailscaleSettingsActivity::activateIndex(const int index) {
   if (index == ROW_ENABLED) toggleEnabled();
   if (index == ROW_CONNECT) toggleConnection();
   if (index == ROW_REGION) openRegions();
+  if (index == ROW_TEST) openTest();
 }
 
 void TailscaleSettingsActivity::toggleEnabled() {
@@ -127,6 +130,16 @@ void TailscaleSettingsActivity::openRegions() {
   });
 }
 
+void TailscaleSettingsActivity::openTest() {
+  if (!enabled) return;
+  auto test = makeUniqueNoThrow<TestConnectionActivity>(renderer, mappedInput);
+  if (!test) {
+    LOG_ERR("TS", "OOM: connection test, %u bytes", static_cast<unsigned>(sizeof(TestConnectionActivity)));
+    return;
+  }
+  startActivityForResult(std::move(test), [this](const ActivityResult&) { requestUpdate(); });
+}
+
 void TailscaleSettingsActivity::buildScreen(UiScreen& screen) {
   formatAddress(address, sizeof(address));
   rows[ROW_ENABLED].label = tr(STR_TAILSCALE);
@@ -143,6 +156,8 @@ void TailscaleSettingsActivity::buildScreen(UiScreen& screen) {
   rows[ROW_CONNECT].value = enabled || tunnelInUse() ? nullptr : tr(STR_TAILSCALE_TURN_ON_FIRST);
   rows[ROW_REGION].label = tr(STR_TAILSCALE_REGION);
   rows[ROW_REGION].value = region;
+  rows[ROW_TEST].label = tr(STR_TAILSCALE_TEST);
+  rows[ROW_TEST].value = enabled ? nullptr : tr(STR_TAILSCALE_TURN_ON_FIRST);
 
   showList(screen, rows);
 }

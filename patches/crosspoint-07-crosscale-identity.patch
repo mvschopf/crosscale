@@ -1,5 +1,5 @@
 diff --git a/lib/hal/HalSystem.cpp b/lib/hal/HalSystem.cpp
-index 02e7b1d..e205e83 100644
+index 02e7b1d..1f1372b 100644
 --- a/lib/hal/HalSystem.cpp
 +++ b/lib/hal/HalSystem.cpp
 @@ -8,6 +8,7 @@
@@ -15,7 +15,7 @@ index 02e7b1d..e205e83 100644
      std::string info;
  
 -    info += "CrossPoint version: " CROSSPOINT_VERSION;
-+    info += "Crosscale version: " CROSSCALE_VERSION "\nCrossPoint version: " CROSSPOINT_VERSION;
++    info += "CrosScale version: " CROSSCALE_VERSION "\nCrossPoint version: " CROSSPOINT_VERSION;
      // A lockup or hardware watchdog resets without running any panic hook, so
      // the reason and stack come back empty; the reset cause is then the only
      // way to tell those apart from a true panic.
@@ -76,7 +76,7 @@ index 7d974c2..dbce028 100644
  
    // Make sleep screen dark unless light is selected in settings
 diff --git a/src/activities/settings/AboutActivity.cpp b/src/activities/settings/AboutActivity.cpp
-index b03c40e..cd74c8d 100644
+index b03c40e..b4a0964 100644
 --- a/src/activities/settings/AboutActivity.cpp
 +++ b/src/activities/settings/AboutActivity.cpp
 @@ -15,6 +15,7 @@
@@ -108,7 +108,7 @@ index b03c40e..cd74c8d 100644
    }
  #endif
 -  rowValues_[ITEM_FIRMWARE] = CROSSPOINT_VERSION;
-+  rowValues_[ITEM_FIRMWARE] = "Crosscale " CROSSCALE_VERSION;
++  rowValues_[ITEM_FIRMWARE] = "CrosScale " CROSSCALE_VERSION;
 +  rowValues_[ITEM_BASE] = "CrossPoint " CROSSPOINT_VERSION;
    snprintf(buf, sizeof(buf), "%s rev %u", ESP.getChipModel(), static_cast<unsigned>(ESP.getChipRevision()));
    rowValues_[ITEM_CHIP] = buf;
@@ -190,7 +190,7 @@ index 6ac5985..dbbd31b 100644
    doc["pluginApi"] = firmwareidentity::PLUGIN_API_VERSION;
    doc["pluginCapabilities"] = firmwareidentity::PLUGIN_CAPABILITIES;
 diff --git a/src/network/html/FilesPage.html b/src/network/html/FilesPage.html
-index 026c3da..c86f54e 100644
+index 026c3da..32e08b1 100644
 --- a/src/network/html/FilesPage.html
 +++ b/src/network/html/FilesPage.html
 @@ -3,7 +3,7 @@
@@ -198,7 +198,7 @@ index 026c3da..c86f54e 100644
    <meta charset="UTF-8" />
    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 -  <title>Files - CrossPoint Reader</title>
-+  <title>Files - Crosscale</title>
++  <title>Files - CrosScale</title>
    <style>
      .page-header {
        display: flex;
@@ -216,12 +216,12 @@ index 026c3da..c86f54e 100644
    // Extract text from log entries
    const entries = logContainer.querySelectorAll('.log-entry');
 -  let logText = `CrossPoint Reader ${crosspointVersion} - EPUB Conversion Log\n`;
-+  let logText = `Crosscale ${crosspointVersion} - EPUB Conversion Log\n`;
++  let logText = `CrosScale ${crosspointVersion} - EPUB Conversion Log\n`;
    logText += `Generated: ${new Date().toLocaleString()}\n`;
    logText += `${'='.repeat(60)}\n\n`;
  
 diff --git a/src/network/html/FontsPage.html b/src/network/html/FontsPage.html
-index 2ac1e0d..0c8aa85 100644
+index 2ac1e0d..b8c5e17 100644
 --- a/src/network/html/FontsPage.html
 +++ b/src/network/html/FontsPage.html
 @@ -3,7 +3,7 @@
@@ -229,12 +229,12 @@ index 2ac1e0d..0c8aa85 100644
      <meta charset="UTF-8" />
      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 -    <title>Fonts - CrossPoint Reader</title>
-+    <title>Fonts - Crosscale</title>
++    <title>Fonts - CrosScale</title>
      <style>
        h3 { margin: 0 0 8px 0; }
        .family-info { flex: 1; }
 diff --git a/src/network/html/HomePage.html b/src/network/html/HomePage.html
-index 7499818..dcffe8f 100644
+index 7499818..3013597 100644
 --- a/src/network/html/HomePage.html
 +++ b/src/network/html/HomePage.html
 @@ -3,7 +3,7 @@
@@ -242,7 +242,7 @@ index 7499818..dcffe8f 100644
      <meta charset="UTF-8" />
      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 -    <title>CrossPoint Reader</title>
-+    <title>Crosscale</title>
++    <title>CrosScale</title>
      <style>
        .label {
          font-weight: 600;
@@ -256,7 +256,7 @@ index 7499818..dcffe8f 100644
          document.getElementById('ip-address').textContent = data.ip || 'N/A';
          document.getElementById('free-heap').textContent = Number.isFinite(data.freeHeap)
 diff --git a/src/network/html/PluginsPage.html b/src/network/html/PluginsPage.html
-index 1a0d320..0f97e59 100644
+index 1a0d320..30f814e 100644
 --- a/src/network/html/PluginsPage.html
 +++ b/src/network/html/PluginsPage.html
 @@ -3,7 +3,7 @@
@@ -264,12 +264,12 @@ index 1a0d320..0f97e59 100644
    <meta charset="UTF-8" />
    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 -  <title>Plugins - CrossPoint Reader</title>
-+  <title>Plugins - Crosscale</title>
++  <title>Plugins - CrosScale</title>
    <link rel="stylesheet" href="/assets/web.css" />
    <link rel="icon" type="image/svg+xml" href="/assets/crosspoint-icon.svg" />
  <style>
 diff --git a/src/network/html/SettingsPage.html b/src/network/html/SettingsPage.html
-index b48dddd..2fabbc9 100644
+index b48dddd..93a73eb 100644
 --- a/src/network/html/SettingsPage.html
 +++ b/src/network/html/SettingsPage.html
 @@ -3,7 +3,7 @@
@@ -277,7 +277,7 @@ index b48dddd..2fabbc9 100644
    <meta charset="UTF-8" />
    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 -  <title>Settings - CrossPoint Reader</title>
-+  <title>Settings - Crosscale</title>
++  <title>Settings - CrosScale</title>
    <style>
      .save-container {
        margin: 20px 0;
@@ -295,7 +295,7 @@ index 993fa74..2b36a6e 100644
      </div>
      <div class="footer-bottom"><span>CrossPoint Reader is open-source under the MIT license.</span><span>Built by the community, for the community.</span></div>
 diff --git a/src/network/html/shared/Header.html.inc b/src/network/html/shared/Header.html.inc
-index c826c7e..671cbb0 100644
+index c826c7e..2af0ace 100644
 --- a/src/network/html/shared/Header.html.inc
 +++ b/src/network/html/shared/Header.html.inc
 @@ -8,7 +8,7 @@
@@ -303,7 +303,7 @@ index c826c7e..671cbb0 100644
            width="32"
            height="32"
 -        />CrossPoint <span class="brand-reader">Reader</span></a
-+        />Crosscale</a
++        />CrosScale</a
        >
      </h1>
      <nav class="nav-links desktop-nav">

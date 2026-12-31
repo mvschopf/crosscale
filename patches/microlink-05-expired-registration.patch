@@ -1,0 +1,82 @@
+diff --git a/components/microlink/include/microlink.h b/components/microlink/include/microlink.h
+index a8af4ef..7f6c5f3 100644
+--- a/components/microlink/include/microlink.h
++++ b/components/microlink/include/microlink.h
+@@ -130,6 +130,16 @@ typedef void (*microlink_data_cb_t)(microlink_t *ml, uint32_t src_ip, const uint
+  */
+ esp_err_t microlink_factory_reset(void);
+ 
++/**
++ * @brief Forget the node (WireGuard) key only; the next microlink_init() makes a new one
++ * @return ESP_OK on success
++ *
++ * For a node whose key has expired: the control plane accepts a new auth key
++ * only together with a new node key. The machine key stays, so the device keeps
++ * its place in the tailnet. Must be called BEFORE microlink_init().
++ */
++esp_err_t microlink_forget_node_key(void);
++
+ /**
+  * @brief Initialize MicroLink
+  * @param config Configuration (copied internally)
+diff --git a/components/microlink/src/microlink.c b/components/microlink/src/microlink.c
+index d3854ce..0a868e9 100644
+--- a/components/microlink/src/microlink.c
++++ b/components/microlink/src/microlink.c
+@@ -163,6 +163,16 @@ esp_err_t microlink_factory_reset(void) {
+     return ESP_OK;
+ }
+ 
++esp_err_t microlink_forget_node_key(void) {
++    nvs_handle_t nvs;
++    esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &nvs);
++    if (err != ESP_OK) return err;
++    err = nvs_erase_key(nvs, NVS_KEY_WG_PRI);
++    if (err == ESP_OK || err == ESP_ERR_NVS_NOT_FOUND) err = nvs_commit(nvs);
++    nvs_close(nvs);
++    return err;
++}
++
+ /* ============================================================================
+  * Task Lifecycle
+  *
+diff --git a/components/microlink/src/ml_coord.c b/components/microlink/src/ml_coord.c
+index 8a07d48..e103382 100644
+--- a/components/microlink/src/ml_coord.c
++++ b/components/microlink/src/ml_coord.c
+@@ -976,6 +976,7 @@ static int do_h2_preface(microlink_t *ml, ml_noise_state_t *noise) {
+ #define ML_REG_AUTH_FAILED (-2)
+ #define ML_REG_NEEDS_LOGIN (-3)   /* new AuthURL: the user has to log in */
+ #define ML_REG_PENDING     (-4)   /* Followup came back before the login was done */
++#define ML_REG_KEY_EXPIRED (-5)   /* the node key expired: only a new login helps */
+ 
+ /* How long one Followup request waits for the user to finish logging in
+  * before the connection is renewed and the Followup sent again. */
+@@ -1367,6 +1368,13 @@ static int do_register(microlink_t *ml, ml_noise_state_t *noise) {
+         set_auth_url(ml, NULL);   /* e.g. an expired login: start over */
+         return ML_REG_AUTH_FAILED;
+     }
++    /* Comes with MachineAuthorized=true, so it would look like success. */
++    if (cJSON_IsTrue(cJSON_GetObjectItem(resp_json, "NodeKeyExpired"))) {
++        ESP_LOGE(TAG, "The control plane says that the node key has expired");
++        cJSON_Delete(resp_json);
++        set_auth_url(ml, NULL);
++        return ML_REG_KEY_EXPIRED;
++    }
+     cJSON *authorized = cJSON_GetObjectItem(resp_json, "MachineAuthorized");
+     bool is_authorized = authorized && cJSON_IsTrue(authorized);
+ 
+@@ -3225,6 +3233,13 @@ void ml_coord_task(void *arg) {
+                         }
+                         reconnect_attempts = 5;
+                     }
++                    if (reg_rc == ML_REG_KEY_EXPIRED) {
++                        ml->state = ML_STATE_NEEDS_LOGIN;
++                        if (ml->state_cb) {
++                            ml->state_cb(ml, ML_STATE_NEEDS_LOGIN, ml->state_cb_data);
++                        }
++                        reconnect_attempts = 5;
++                    }
+                     coord_close_conn(ml);
+                     state = COORD_RECONNECTING;
+                     break;

@@ -11,12 +11,14 @@ versions in [guidelines/VERSIONS.md](../guidelines/VERSIONS.md).
 | `crosspoint-03-connect-before-sleep` | Connects before CrossPoint's network work on the way to sleep, if Tailscale is on | That work joins Wi-Fi without the Wi-Fi screen |
 | `crosspoint-04-translations` | Adds our texts, also those of the update screen, in English and Brazilian Portuguese | CrossPoint generates its text tables from its own files; other languages show English |
 | `crosspoint-05-return-after-crashes` | Tells the boot guard at every `loop()` that the reader works | Only CrossPoint's `loop()` knows |
-| `crosspoint-06-crosscale-updates` | "Check for Updates" looks for Crosscale releases, compares Crosscale versions, verifies the server and explains what an update replaces | It is CrossPoint's own update function |
-| `crosspoint-07-crosscale-identity` | Shows the Crosscale logo, name and version on the start and sleep screens, in Settings, in the crash report and on the web page, and the CrossPoint version beside it where there is room | They are CrossPoint's own screens and pages |
+| `crosspoint-06-crosscale-updates` | "Check for Updates" looks for CrosScale releases, compares CrosScale versions, verifies the server and explains what an update replaces | It is CrossPoint's own update function |
+| `crosspoint-07-crosscale-identity` | Shows the CrosScale logo, name and version on the start and sleep screens, in Settings, in the crash report and on the web page, and the CrossPoint version beside it where there is room | They are CrossPoint's own screens and pages |
+| `crosspoint-08-sync-needs-tunnel` | Asks our module before each sync request, and shows why one was not sent | The requests start inside CrossPoint's sync code |
 | `microlink-01-wipe-temporary-secrets` | Overwrites the buffers that held the auth key and one handshake value before they are released | They are private to MicroLink |
 | `microlink-02-relay-region` | Lets the program choose the relay region when MicroLink starts, not only when it is compiled | MicroLink reads a compiled constant |
 | `microlink-03-external-task-stacks` | Puts the stacks of three of MicroLink's four tasks, 34 KB, in external memory | MicroLink creates its own tasks |
 | `microlink-04-name-servers` | Keeps the DNS servers from the tailnet's settings and hands them to the program | MicroLink receives them and drops them |
+| `microlink-05-expired-registration` | Reports that the device key has expired, and can make a new one for a new auth key | MicroLink takes this answer for success |
 
 `microlink-03` depends on `CONFIG_ML_OTA_ROLLBACK` being off, as it is in `integration/microlink/microlink_config.h`. Before
 applying it to another MicroLink version, check again which tasks write to flash: decision 14 in

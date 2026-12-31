@@ -2,7 +2,7 @@
 
 #include <string>
 
-// What a Crosscale release on GitHub looks like. No hardware code.
+// What a CrosScale release on GitHub looks like. No hardware code.
 namespace updates {
 
 // "0.5.0" or "v0.5.0". True only if both are complete versions and `candidate` is

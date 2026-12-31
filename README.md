@@ -1,61 +1,95 @@
-# Crosscale
+<p align="center">
+  <img src="module/branding/crosscale-icon.svg" alt="CrosScale logo: an open book with scales on its right page" width="160">
+</p>
 
-Tailscale for CrossPoint on the Xteink X4 Pro.
+<h1 align="center">CrosScale</h1>
 
-Crosscale is a minimal Tailscale client for [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader)
-on the Xteink X4 Pro (ESP32-S3), based on [MicroLink](https://github.com/CamM2325/microlink).
+<p align="center">
+Your own book server on your e-reader, wherever there is Wi-Fi.<br>
+<a href="https://github.com/crosspoint-reader/crosspoint-reader">CrossPoint</a> with
+<a href="https://tailscale.com/">Tailscale</a> inside, for the Xteink X4 Pro.
+</p>
 
-Goal: connect, disconnect, show the state and the IP address, and let CrossPoint's existing network
-features reach the owner's tailnet. Nothing else is in scope unless the owner asks for it.
+<p align="center">
+  <img src="docs/images/tailscale.png" alt="Tailscale screen: connected, with an address in the private network" width="24%">
+  <img src="docs/images/test-connection.png" alt="Test connection screen: Wi-Fi, Tailscale, address and server are OK" width="24%">
+  <img src="docs/images/catalog.png" alt="A book catalog opened through Tailscale" width="24%">
+  <img src="docs/images/sleep.png" alt="Sleep screen with the CrosScale logo" width="24%">
+</p>
+<p align="center"><sub>Pictures from an emulator, with invented servers and addresses.</sub></p>
 
-**Status: stage 2 (0.6.0).** In the emulator it connects to a compatible test server, syncs reading progress with a CrossPoint
-Sync server, opens a BookOrbit catalog and downloads its books. Earlier versions ran on one real reader: CrossPoint Sync (0.2.2) and
-BookOrbit's lists (0.2.3) worked there. 0.3.0 corrected book downloads, and its owner reported that it works. The owner
-then reported that 0.4.0 works too, and that syncing and downloading a book also work away
-from home, through a phone's hotspot. 0.5.0, which finds new versions of Crosscale by itself, and
-0.6.0, which has its own logo and shows its own version, were not tried on a reader yet.
+## What it does
+
+Tailscale is a private network between your own devices. With it on the reader, CrossPoint's network features reach a
+server at home from any Wi-Fi, without opening it to the internet:
+
+- **Reading progress:** CrossPoint Sync or a KOReader sync server, by hand or whenever the reader sleeps.
+- **Books:** OPDS catalogs such as BookOrbit's, with downloads.
+- **Only when needed:** the connection starts with Wi-Fi and ends with it. Nothing runs while you read.
+- **Updates:** Settings > System > "Check for Updates" finds new versions here.
+
+With Tailscale off, the reader works like the original CrossPoint.
+
+## Credits
+
+CrosScale exists thanks to these two projects. It downloads them and adds its own code and small patches:
+
+- [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader), the firmware that CrosScale is built on
+  ([MIT license](licenses/CrossPoint-MIT.txt))
+- [MicroLink](https://github.com/CamM2325/microlink) by Cameron Malone, the Tailscale client for the ESP32
+  ([MIT license](licenses/MicroLink-MIT.txt))
+
+[Licenses](#licenses) has the others.
+
+## Get started
+
+You need an **Xteink X4 Pro** with the official CrossPoint 2.1.0, a Tailscale account, and your server already in Tailscale.
+
+1. **Read [the installation guide](docs/INSTALL_AND_RECOVERY.md).** It has a check to do before installing, and the way back.
+   Take care with a reader whose USB is locked, as some units from third-party stores are: a rare failure could have no way out.
+2. **Download** `crosscale-<version>-x4pro.bin` from the [latest release](https://github.com/mvschopf/crosscale/releases/latest)
+   and the official X4 Pro `.bin` from [CrossPoint 2.1.0](https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.1.0),
+   which is your way back. Copy both to the SD card.
+3. **Install** it on the reader: Settings > System > "SD Card Firmware Update".
+4. **Create a key** in the [Tailscale admin console](https://login.tailscale.com/admin/settings/keys): not reusable, with a short
+   expiry. Save it as the only text in a file named `tailscale-key.txt` in the root of the SD card. Never share it.
+5. **Connect:** Settings > Connectivity > Tailscale. Turn it on and select "Connect now". The reader then erases the key file.
+6. **Add your server** in CrossPoint, by its `100.x` address or by a name that your own DNS server knows.
+7. **Try it:** "Test connection", on the same Tailscale screen, goes the way to your server and shows where it stops.
+
+To stay registered, open the reader's "..." menu [in the admin console](https://login.tailscale.com/admin/machines) and select
+"Disable key expiry". Otherwise Tailscale asks for a new key after some months. If you lose the reader, remove it there at once.
+
+To return to the original, install the official `.bin` in the same way.
+
+## Good to know
+
+- **Sync:** open Settings > Connectivity > CrossPoint Sync and set the sync server URL to `http://100.x.x.x:port`, with the user
+  name and password of that server. "Authenticate" tests it. With a book open, "Sync Progress" in the menu syncs by hand.
+- **Without a connection, nothing is sent.** If Tailscale is on but not connected, sync to a server in Tailscale waits.
+- **Relay region:** this row must show the region of your server: "Nearest DERP" in the output of `tailscale netcheck` there.
+  It starts as Sao Paulo. The limits in [ARCHITECTURE.md](guidelines/ARCHITECTURE.md) explain why.
+- **Names:** a DNS server under "Nameservers" in the admin console must know them. MagicDNS names (`*.ts.net`) do not work.
+- **Known risks** are in [docs/RISKS.md](docs/RISKS.md), and what changed in each version in [CHANGELOG.md](CHANGELOG.md).
+
+## Status
+
+Version 0.7.0 was tested in an emulator only. On one real X4 Pro, its owner reported that 0.6.0 works, installed by "Check for
+Updates", with sync and a BookOrbit catalog. 0.4.0 also worked there away from home. Other readers are not supported yet.
 [guidelines/VERSIONS.md](guidelines/VERSIONS.md) records what was built and tested.
 
 This is an independent project. It is not affiliated with Tailscale Inc., Xteink, CrossPoint or MicroLink.
 
-## Read first
+## For developers
+
+The goal is a minimal client: connect, disconnect, show the state and the IP address, and let CrossPoint's existing network
+features reach the owner's tailnet. Nothing else is in scope unless the owner asks for it.
 
 1. [guidelines/ARCHITECTURE.md](guidelines/ARCHITECTURE.md): modules, limits and decisions
 2. [guidelines/SECURITY.md](guidelines/SECURITY.md): keys, checks that must stay on, device safety
 3. [guidelines/AI_DEVELOPMENT_RULES.md](guidelines/AI_DEVELOPMENT_RULES.md): how work is done and delivered
 4. [guidelines/VERSIONS.md](guidelines/VERSIONS.md): exact versions and test results
-5. [docs/RISKS.md](docs/RISKS.md): known risks and limitations
-
-## Use
-
-1. In the Tailscale admin console, create an auth key: not reusable, short expiry.
-2. Save it as the only text in a file named `tailscale-key.txt` in the root of the SD card.
-3. On the reader: Settings > Connectivity > Tailscale. Turn it on, then select "Connect now".
-
-From then on, the tunnel starts whenever the reader joins Wi-Fi and ends with that network session. The key file
-is overwritten and erased after the first successful connection. In CrossPoint, enter servers by their `100.x` address,
-or by a name that the tailnet's own DNS server knows ("Nameservers" in the admin console). MagicDNS names (`*.ts.net`) do not work. With Tailscale off, the reader works like the original CrossPoint.
-
-For CrossPoint Sync, open Settings > Connectivity > CrossPoint Sync and set the sync server URL to
-`http://100.x.x.x:port`, with the user name and password of that server. "Authenticate" tests it. With a book open, the
-menu's "Sync Progress" syncs by hand; "Sync On Sleep" does it whenever the reader sleeps.
-
-The last row of the Tailscale screen, "Relay region", must show the region of the server you want to reach: "Nearest DERP" in the
-output of `tailscale netcheck` on that server. It starts as Sao Paulo. The limits in
-[guidelines/ARCHITECTURE.md](guidelines/ARCHITECTURE.md) explain why.
-
-Settings > System > "Check for Updates" looks for new versions of Crosscale in this project's GitHub releases, and
-[docs/PUBLISHING.md](docs/PUBLISHING.md) tells how to publish one. Installing an official CrossPoint `.bin` removes Tailscale from the reader.
-
-## Install and return
-
-This firmware is only for the X4 Pro and replaces the application, not the bootloader or the partition table.
-
-1. Copy the `.bin` to the SD card and select it in Settings > System > "SD Card Firmware Update".
-2. To return, do the same with the official `.bin` of CrossPoint 2.1.0 for the X4 Pro.
-
-Read [docs/INSTALL_AND_RECOVERY.md](docs/INSTALL_AND_RECOVERY.md) first. It has a check to do before installing, and the way
-out if the reader does not start.
+5. [docs/PUBLISHING.md](docs/PUBLISHING.md): how to publish a version
 
 ## Layout
 
@@ -66,7 +100,7 @@ versions.env              exact upstream versions, read by the scripts
 guidelines/               how the project works
 install-instructions.txt  short installation guide, also delivered beside the zip
 technical-overview.txt    summary for developers, also delivered beside the zip
-docs/                     installation, recovery, risks, publishing
+docs/                     installation, recovery, risks, publishing, pictures
 reports/                  changes, tests and comparison with the original, for each reviewed version
 module/tailscale_link/    connection control, settings, key, and the MicroLink adapter
 module/tailscale_ui/      the screens
@@ -109,9 +143,9 @@ scripts/test_network.sh stop
 
 If the network blocks `api.registry.platformio.org`, use `scripts/fetch.sh --github-libs`.
 
-## Credits and licenses
+## Licenses
 
-Crosscale's own code and documentation are under the MIT license: [LICENSE](LICENSE). It does not cover the projects below, which
+CrosScale's own code and documentation are under the MIT license: [LICENSE](LICENSE). It does not cover the projects below, which
 keep their own licenses:
 
 - CrossPoint Reader, MIT: [licenses/CrossPoint-MIT.txt](licenses/CrossPoint-MIT.txt)

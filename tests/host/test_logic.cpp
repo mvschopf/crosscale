@@ -51,7 +51,7 @@ void testErrors() {
     LinkState link;
     ConnectionError error;
   } cases[] = {{LinkState::KeyRejected, ConnectionError::KeyRejected},
-               {LinkState::LoginRequired, ConnectionError::KeyMissing},
+               {LinkState::LoginRequired, ConnectionError::RegistrationExpired},
                {LinkState::Failed, ConnectionError::LinkFailed}};
   for (const auto& c : cases) {
     ConnectionMachine m;

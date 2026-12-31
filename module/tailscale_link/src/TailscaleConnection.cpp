@@ -86,8 +86,16 @@ bool TailscaleConnection::startLink(MicrolinkAdapter& adapter) {
     machine.fail(ConnectionError::KeyInvalid);
     return false;
   }
-  if (file == KeyFile::Missing && !isRegistered()) {
+  const Registration known = registration();
+  if (file == KeyFile::Missing && known == Registration::None) {
     machine.fail(ConnectionError::KeyMissing);
+    return false;
+  }
+  // Without a key, try all the same: the owner may have renewed it in the admin console.
+  if (file == KeyFile::Present && known == Registration::Expired &&
+      !(MicrolinkAdapter::renewDeviceKey() && setRegistration(Registration::None))) {
+    wipe(key);
+    machine.fail(ConnectionError::StartFailed);
     return false;
   }
   const bool started = adapter.start(key.c_str(), DEVICE_NAME, relayRegion());
@@ -99,7 +107,7 @@ bool TailscaleConnection::startLink(MicrolinkAdapter& adapter) {
 // From now on the device's own keys are enough. If the flag cannot be saved, keep
 // the file so that the next connection still works.
 void TailscaleConnection::keyUsed(MicrolinkAdapter& adapter) {
-  if (setRegistered(true)) eraseKeyFile();
+  if (setRegistration(Registration::Registered)) eraseKeyFile();
   adapter.forgetKey();
 }
 
@@ -117,7 +125,8 @@ void TailscaleConnection::followLink(MicrolinkAdapter& adapter) {
       keyUsed(adapter);
       keyHandled = true;
     }
-    if (now.error == ConnectionError::KeyMissing || now.error == ConnectionError::KeyRejected) setRegistered(false);
+    if (now.error == ConnectionError::KeyRejected) setRegistration(Registration::None);
+    if (now.error == ConnectionError::RegistrationExpired) setRegistration(Registration::Expired);
     publish();
     if (now.state == ConnectionState::Stopping) return;
     vTaskDelay(POLL_INTERVAL);

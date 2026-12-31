@@ -1,12 +1,12 @@
 # Known risks and limitations
 
-State of 0.6.0. Neither it nor 0.5.0 was tried on a reader yet. 0.4.0 runs on one, but nothing here was measured on it.
+State of 0.7.0, which was not tried on a reader yet. 0.6.0 runs on one, but nothing here was measured on it.
 
 ## The reader itself
 
 | Risk | Situation | What to do |
 | --- | --- | --- |
-| The reader does not start after an update | Small. 0.5.0 and 0.6.0 are new. 0.4.0 and earlier versions started on one real X4 Pro, but other units may differ. After three crashes the reader returns to the previous firmware by itself. Some failures escape this, and with locked USB they leave no known way out | Follow [INSTALL_AND_RECOVERY.md](INSTALL_AND_RECOVERY.md), with the official firmware installed first. The safest choice for a locked reader is to wait until someone has tried this version on an unlocked one |
+| The reader does not start after an update | Small. 0.7.0 is new. 0.6.0 and earlier versions started on one real X4 Pro, but other units may differ. After three crashes the reader returns to the previous firmware by itself. Some failures escape this, and with locked USB they leave no known way out | Follow [INSTALL_AND_RECOVERY.md](INSTALL_AND_RECOVERY.md), with the official firmware installed first. The safest choice for a locked reader is to wait until someone has tried this version on an unlocked one |
 | Damage to the bootloader or partition table | The installation does not write there, and both are identical to the original's | Never use `erase_flash` or the `firmware.factory.bin` of a build |
 | An update from GitHub is bad | "Check for Updates" replaces the firmware in the other area. The one that made the update stays, and the reader returns to it after three crashes. The official firmware is no longer stored in the reader | Keep the official `.bin` on the SD card: recovery mode installs it |
 | An update stops halfway | The running firmware goes on working, but the other area is incomplete until an update succeeds. Until then there is nothing to return to | Repeat the update soon, on a good Wi-Fi |
@@ -21,7 +21,8 @@ State of 0.6.0. Neither it nor 0.5.0 was tried on a reader yet. 0.4.0 runs on on
 | Someone takes the SD card before the first connection | The auth key is plain text until then | Use a key that is not reusable and expires in a day. Create the file just before connecting |
 | Traces of the auth key on the card | The file is overwritten and then deleted. The card's own controller may keep old copies that a computer cannot normally see. If the card refuses the write, only the log says so, and the next connection tries again | The one-time key is worthless after its first use |
 | The reader gives access to the home network | It can reach whatever the tailnet's rules allow | Limit it to the server and port it needs, as in [SECURITY.md](../guidelines/SECURITY.md) |
-| Sync without the tunnel | If Tailscale fails or is skipped, CrossPoint still sends its request to the `100.x` address over the ordinary network, without encryption. It includes the user name and a password hash that is enough to sign in | Use a password found nowhere else |
+| A catalog without the tunnel | If Tailscale fails or is skipped, CrossPoint still sends its request to the `100.x` address over the ordinary network. It includes the catalog's user name and password, if it has them. Sync does not do this since 0.7.0 | Use a password found nowhere else, or an `https` address |
+| The registration in Tailscale expires | After some months the reader cannot connect, and the screen asks for a new key | "Disable key expiry" for the reader in the admin console, or a new key |
 
 ### Why the flash is not encrypted
 
@@ -78,4 +79,4 @@ not an audit by a specialist. Points left as they are, because fixing them means
 - CrossPoint turns Bluetooth off while Wi-Fi is on, and runs one network function at a time. This is how the original works.
 - CrossPoint accepts any certificate for HTTPS catalogs and sync. This project did not change that. Inside the tunnel, WireGuard
   already proves which device answers. A private authority, such as Caddy's, therefore works without installing its certificate.
-- "Check for Updates" finds only Crosscale versions. Installing an official CrossPoint `.bin` from the SD card removes Tailscale.
+- "Check for Updates" finds only CrosScale versions. Installing an official CrossPoint `.bin` from the SD card removes Tailscale.

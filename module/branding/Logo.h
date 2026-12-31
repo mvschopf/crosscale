@@ -5,7 +5,7 @@
 // Made from crosscale-icon.svg by scripts/make_logo.py. One bit per pixel, 1 is white.
 namespace branding {
 
-constexpr char NAME[] = "Crosscale";
+constexpr char NAME[] = "CrosScale";
 constexpr int LOGO_SIZE = 120;
 // clang-format off
 constexpr uint8_t LOGO[] = {

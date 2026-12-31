@@ -20,6 +20,7 @@ void FakeMicrolink::reset() {
   peers = 2;
   sendsWithoutSession = 0;
   socketFails = false;
+  nodeKeysForgotten = 0;
   resolver = 0;
   resolverInUse = 0;
 }
@@ -42,6 +43,11 @@ microlink_t* microlink_init(const microlink_config_t* config) {
   fake.last = handle;
   fake.lastKey = config->auth_key;
   return handle;
+}
+esp_err_t microlink_forget_node_key() {
+  check(fake.liveHandles == 0, "the node key changes only while MicroLink is off");
+  ++fake.nodeKeysForgotten;
+  return ESP_OK;
 }
 esp_err_t microlink_start(microlink_t*) { return fake.startResult; }
 esp_err_t microlink_stop(microlink_t*) {

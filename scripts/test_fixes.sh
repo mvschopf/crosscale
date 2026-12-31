@@ -39,4 +39,8 @@ without "the limit on waiting for MicroLink" TailscaleConnection.cpp \
   's/attempt <= STOP_ATTEMPTS/true/' connection "${connection[@]}"
 without "refusing a second MicroLink" ConnectionMachine.cpp \
   '/ConnectionError::StopFailed) return false/d' connection "${connection[@]}"
+without "sync waiting for the tunnel" SyncGuard.cpp \
+  's/!isTailnetAddress(address) || tunnelIsUp()/true/' guard SyncGuard.cpp ServerAddress.cpp
+without "a new device key after an expired registration" TailscaleConnection.cpp \
+  's/known == Registration::Expired \&\&/false \&\&/' connection "${connection[@]}"
 exit "$failed"

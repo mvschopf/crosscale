@@ -37,7 +37,7 @@ void ConnectionMachine::linkChanged(const LinkState link, const uint32_t address
       fail(ConnectionError::KeyRejected);
       break;
     case LinkState::LoginRequired:
-      fail(ConnectionError::KeyMissing);
+      fail(ConnectionError::RegistrationExpired);
       break;
     case LinkState::Failed:
       fail(ConnectionError::LinkFailed);

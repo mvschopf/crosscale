@@ -29,7 +29,7 @@ lines = [", ".join(f"0x{byte:02x}" for byte in data[i : i + BYTES_PER_LINE]) for
 // Made from crosscale-icon.svg by scripts/make_logo.py. One bit per pixel, 1 is white.
 namespace branding {{
 
-constexpr char NAME[] = "Crosscale";
+constexpr char NAME[] = "CrosScale";
 constexpr int LOGO_SIZE = {SIZE};
 // clang-format off
 constexpr uint8_t LOGO[] = {{

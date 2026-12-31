@@ -46,13 +46,18 @@ void testInvalidFiles() {
 }
 
 void testFlags() {
-  check(!isEnabled() && !isRegistered(), "off by default");
-  check(setEnabled(true) && isEnabled() && !isRegistered(), "flags are independent");
+  check(!isEnabled() && registration() == Registration::None, "off by default");
+  check(setEnabled(true) && isEnabled() && registration() == Registration::None, "flags are independent");
+  for (const auto state : {Registration::Registered, Registration::Expired, Registration::None}) {
+    check(setRegistration(state) && registration() == state, "keeps the registration");
+  }
+  storedFlags["registered"] = true;
+  check(registration() == Registration::Registered, "a reader registered by an earlier version stays registered");
   internalStorageFails = true;
-  check(!setRegistered(true) && !isEnabled(), "storage failure is reported, and reads as off");
+  check(!setRegistration(Registration::Expired) && !isEnabled(), "storage failure is reported, and reads as off");
   internalStorageFails = false;
   bytesWritten = 0;
-  check(!setRegistered(true), "a full storage is reported");
+  check(!setRegistration(Registration::Expired), "a full storage is reported");
   bytesWritten = 1;
 }
 
@@ -66,6 +71,21 @@ void testRelayRegion() {
   check(relayRegion() == DEFAULT_RELAY_REGION, "a region that no longer exists gives the default");
   internalStorageFails = true;
   check(!setRelayRegion(SYDNEY) && relayRegion() == DEFAULT_RELAY_REGION, "storage failure is reported");
+  internalStorageFails = false;
+}
+
+void testRememberedServer() {
+  check(rememberedPlace("sync.example") == ServerPlace::Unknown, "knows no server at first");
+  check(rememberPlace("sync.example", ServerPlace::Outside), "saves");
+  check(rememberedPlace("sync.example") == ServerPlace::Outside, "outside the tailnet");
+  check(rememberedPlace("other.example") == ServerPlace::Unknown, "another server is another matter");
+  check(rememberPlace("sync.example", ServerPlace::Tailnet) && rememberedPlace("sync.example") == ServerPlace::Tailnet,
+        "in the tailnet");
+  bytesWritten = 0;
+  check(!rememberPlace("other.example", ServerPlace::Outside), "a full storage is reported");
+  bytesWritten = 1;
+  internalStorageFails = true;
+  check(rememberedPlace("sync.example") == ServerPlace::Unknown, "storage failure reads as unknown");
   internalStorageFails = false;
 }
 
@@ -83,6 +103,7 @@ int main() {
   testInvalidFiles();
   testFlags();
   testRelayRegion();
+  testRememberedServer();
   testWipe();
   return finishTests("settings");
 }

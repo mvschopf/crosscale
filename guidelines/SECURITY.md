@@ -19,9 +19,16 @@
 - MicroLink's build-time options for a key and Wi-Fi credentials must never be used: they would end up in
   the firmware file. `scripts/verify.sh` rejects anything that looks like an auth key.
 
-- If the tunnel is down or was skipped, CrossPoint still sends its requests for `http://100.x` addresses, over the
-  ordinary network and without encryption. For sync they include the user name and a password hash, which is enough to sign in. Use a
-  password for the sync server that is not used anywhere else.
+- With Tailscale on, sync requests to a server in the tailnet leave only through the tunnel (since 0.7.0, decision 24 in
+  [ARCHITECTURE.md](ARCHITECTURE.md)). They include the user name and a password hash, which is enough to sign in.
+- This does not cover catalogs. If the tunnel is down or was skipped, CrossPoint still sends their requests over the ordinary network,
+  with the catalog's user name and password if it has them. Nor does it cover anything while Tailscale is off. Use passwords for
+  these servers that are not used anywhere else.
+
+## When the registration expires
+
+Tailscale ends a device's registration after some months, 180 days unless changed. The owner can turn this off for the reader: "Disable
+key expiry" in its menu in the admin console. In exchange, a lost reader keeps its access until it is removed there.
 
 ## Limit what the reader can reach
 
@@ -46,6 +53,7 @@ tried here with Tailscale's own servers.
 
 - Certificate and server name verification of update downloads (`module/updates/VerifiedFetch.cpp`)
 - Relay certificate verification (`CONFIG_ML_DERP_VERIFY_CERT`)
+- The question to `SyncGuard` before each sync request (`patches/crosspoint-08-sync-needs-tunnel.patch`)
 - Enforcement of the tailnet access rules (`CONFIG_ML_PACKET_FILTER_ENFORCE`)
 - The control server's built-in public key. The connection uses port 80, but is encrypted and
   authenticated with that key (Tailscale's Noise protocol).

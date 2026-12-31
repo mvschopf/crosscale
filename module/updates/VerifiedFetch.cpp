@@ -67,7 +67,7 @@ FetchResult fetchVerified(const char* url, const std::function<bool(const uint8_
   if (!tailscale::useExternalMemoryForTls()) return FetchResult::Failed;
   esp_http_client_config_t config = {};
   config.url = url;
-  config.user_agent = "Crosscale/" CROSSCALE_VERSION;  // GitHub refuses requests without one
+  config.user_agent = "CrosScale/" CROSSCALE_VERSION;  // GitHub refuses requests without one
   config.timeout_ms = TIMEOUT_MS;
   config.disable_auto_redirect = true;
   config.buffer_size = HEADER_BUFFER_SIZE;

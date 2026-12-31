@@ -23,6 +23,10 @@ class MicrolinkAdapter {
   MicrolinkAdapter(const MicrolinkAdapter&) = delete;
   MicrolinkAdapter& operator=(const MicrolinkAdapter&) = delete;
 
+  // A server does not accept a new auth key together with an expired device key. Call
+  // it before start(); MicroLink then makes a new one and stays the same device.
+  static bool renewDeviceKey();
+
   // Wi-Fi must already be connected. The adapter keeps its own copy of both
   // strings, because MicroLink only stores the pointers it is given.
   bool start(const char* authKey, const char* deviceName, uint16_t relayRegion);

@@ -15,13 +15,14 @@ enum class ConnectionState : uint8_t {
 
 enum class ConnectionError : uint8_t {
   None,
-  KeyMissing,   // Not registered yet (or registration expired) and there is no key
-  KeyInvalid,   // The key file does not contain an auth key
-  KeyRejected,  // The control server refused the key or the device
-  StartFailed,  // Not enough memory, or storage failure
-  LinkFailed,   // MicroLink reported a general error
-  Cancelled,    // The user went on without waiting for the connection
-  StopFailed,   // MicroLink did not end in time; only a restart releases it
+  KeyMissing,           // Not registered yet, and there is no key
+  KeyInvalid,           // The key file does not contain an auth key
+  KeyRejected,          // The control server refused the key or the device
+  StartFailed,          // Not enough memory, or storage failure
+  LinkFailed,           // MicroLink reported a general error
+  Cancelled,            // The user went on without waiting for the connection
+  StopFailed,           // MicroLink did not end in time; only a restart releases it
+  RegistrationExpired,  // The registration ended, or was removed in the admin console
 };
 
 struct ConnectionStatus {

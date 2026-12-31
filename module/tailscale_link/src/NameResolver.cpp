@@ -3,6 +3,7 @@
 #include <Logging.h>
 #include <esp_random.h>
 #include <lwip/api.h>
+#include <lwip/netdb.h>
 #include <lwip/sockets.h>
 
 #include <array>
@@ -74,11 +75,30 @@ DnsReply lookUp(const char* name, const uint32_t resolver, uint32_t& address) {
   return DnsReply::Ignored;
 }
 
+NameAnswer askInternet(const char* name) {
+  addrinfo hints = {};
+  hints.ai_family = AF_INET;
+  addrinfo* list = nullptr;
+  if (lwip_getaddrinfo(name, nullptr, &hints, &list) != 0 || list == nullptr) return {};
+  const uint32_t address = ntohl(reinterpret_cast<const sockaddr_in*>(list->ai_addr)->sin_addr.s_addr);
+  lwip_freeaddrinfo(list);
+  return {NameSource::Internet, address};
+}
+
 }  // namespace
 
 void setNameRoutes(const std::span<const microlink_dns_route_t> routes) {
   const std::lock_guard lock(routesMutex);
   nameRoutes.assign(routes);
+}
+
+NameAnswer lookUpName(const char* name) {
+  const NameRoutes::Match route = findRoute(name);
+  if (route.resolver == 0) return askInternet(name);
+  uint32_t address = 0;
+  const DnsReply reply = lookUp(name, route.resolver, address);
+  if (reply == DnsReply::Ignored) return {};
+  return {NameSource::Tailnet, address};
 }
 
 }  // namespace tailscale

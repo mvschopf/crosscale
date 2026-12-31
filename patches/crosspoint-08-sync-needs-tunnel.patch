@@ -1,0 +1,115 @@
+diff --git a/lib/KOReaderSync/KOReaderSyncClient.cpp b/lib/KOReaderSync/KOReaderSyncClient.cpp
+index a454fc7..8572d06 100644
+--- a/lib/KOReaderSync/KOReaderSyncClient.cpp
++++ b/lib/KOReaderSync/KOReaderSyncClient.cpp
+@@ -2,8 +2,10 @@
+ 
+ #include <ArduinoJson.h>
+ #include <HalMemory.h>
++#include <I18n.h>
+ #include <Logging.h>
+ #include <SecureHttpClient.h>
++#include <SyncGuard.h>
+ 
+ #include <string>
+ 
+@@ -63,6 +65,7 @@ KOReaderSyncClient::Error KOReaderSyncClient::authenticate() {
+ 
+   const std::string url = KOREADER_STORE.getBaseUrl() + "/users/auth";
+   LOG_DBG("KOSync", "Authenticating: %s (heap: %u)", url.c_str(), (unsigned)ESP.getFreeHeap());
++  if (!tailscale::mayContact(url)) return TUNNEL_REQUIRED;
+   if (insufficientHeap()) return LOW_MEMORY;
+ 
+   freeink::SecureHttpClient http;
+@@ -97,6 +100,7 @@ KOReaderSyncClient::Error KOReaderSyncClient::createUser() {
+ 
+   const std::string url = KOREADER_STORE.getBaseUrl() + "/users/create";
+   LOG_DBG("KOSync", "Creating account: %s (heap: %u)", url.c_str(), (unsigned)ESP.getFreeHeap());
++  if (!tailscale::mayContact(url)) return TUNNEL_REQUIRED;
+   if (insufficientHeap()) return LOW_MEMORY;
+ 
+   JsonDocument doc;
+@@ -137,6 +141,7 @@ KOReaderSyncClient::Error KOReaderSyncClient::getProgress(const std::string& doc
+   const std::string url =
+       KOREADER_STORE.getBaseUrl() + "/syncs/progress/" + documentHash + "?position_kinds=locator,percentage";
+   LOG_DBG("KOSync", "Getting progress: %s (heap: %u)", url.c_str(), (unsigned)ESP.getFreeHeap());
++  if (!tailscale::mayContact(url)) return TUNNEL_REQUIRED;
+   if (insufficientHeap()) return LOW_MEMORY;
+ 
+   freeink::SecureHttpClient http;
+@@ -223,6 +228,7 @@ KOReaderSyncClient::Error KOReaderSyncClient::updateProgress(const KOReaderProgr
+ 
+   const std::string url = KOREADER_STORE.getBaseUrl() + "/syncs/progress";
+   LOG_DBG("KOSync", "Updating progress: %s (heap: %u)", url.c_str(), (unsigned)ESP.getFreeHeap());
++  if (!tailscale::mayContact(url)) return TUNNEL_REQUIRED;
+   if (insufficientHeap()) return LOW_MEMORY;
+ 
+   // Build JSON body
+@@ -318,6 +324,8 @@ const char* KOReaderSyncClient::errorString(Error error) {
+       return "No progress found";
+     case LOW_MEMORY:
+       return "Not enough memory for sync — please retry";
++    case TUNNEL_REQUIRED:
++      return tr(STR_TAILSCALE_SYNC_BLOCKED);
+     default:
+       return "Unknown error";
+   }
+diff --git a/lib/KOReaderSync/KOReaderSyncClient.h b/lib/KOReaderSync/KOReaderSyncClient.h
+index 685ad7c..a1a04b0 100644
+--- a/lib/KOReaderSync/KOReaderSyncClient.h
++++ b/lib/KOReaderSync/KOReaderSyncClient.h
+@@ -84,7 +84,8 @@ class KOReaderSyncClient {
+     JSON_ERROR,
+     NOT_FOUND,
+     LOW_MEMORY,
+-    USER_EXISTS
++    USER_EXISTS,
++    TUNNEL_REQUIRED
+   };
+ 
+   /**
+diff --git a/src/sync/SyncEngine.cpp b/src/sync/SyncEngine.cpp
+index 139e5d0..86fa6f5 100644
+--- a/src/sync/SyncEngine.cpp
++++ b/src/sync/SyncEngine.cpp
+@@ -3,6 +3,7 @@
+ #include <KOReaderCredentialStore.h>
+ #include <KOReaderDocumentId.h>
+ #include <Logging.h>
++#include <SyncGuard.h>
+ 
+ #include <utility>
+ 
+@@ -55,6 +56,12 @@ syncEngine::Pull syncEngine::pull(const std::string& bookPath, const bool smartS
+   pull.documentHash = documentIdFor(bookPath, method);
+   if (pull.documentHash.empty()) return pull;
+ 
++  // Before the extensions, so that the screen shows this reason and not theirs.
++  if (!tailscale::mayContact(KOREADER_STORE.getBaseUrl())) {
++    pull.result = KOReaderSyncClient::TUNNEL_REQUIRED;
++    return pull;
++  }
++
+   pull.extensionsSynced = syncExtensions(bookPath, pull.documentHash);
+   if (!pull.extensionsSynced) return pull;
+ 
+diff --git a/src/sync/SyncRequest.cpp b/src/sync/SyncRequest.cpp
+index 7021cc0..f0d6f41 100644
+--- a/src/sync/SyncRequest.cpp
++++ b/src/sync/SyncRequest.cpp
+@@ -5,6 +5,7 @@
+ #include <KOReaderCredentialStore.h>
+ #include <Logging.h>
+ #include <Memory.h>
++#include <SyncGuard.h>
+ #include <strings.h>
+ 
+ #include <cstring>
+@@ -66,6 +67,7 @@ bool SyncRequest::sendBody(const std::string& url, const size_t length, JsonDocu
+ 
+ bool SyncRequest::transfer(const std::string& url, const char* method, const size_t payloadSize, JsonDocument& doc) {
+   doc.clear();
++  if (!tailscale::mayContact(url)) return false;
+   if (!http->begin(url)) {
+     LOG_ERR("SYNC", "Invalid sync URL");
+     return false;

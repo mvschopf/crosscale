@@ -1,8 +1,8 @@
 diff --git a/lib/I18n/translations/english.yaml b/lib/I18n/translations/english.yaml
-index 099a71f..6bab261 100644
+index 099a71f..36cc60c 100644
 --- a/lib/I18n/translations/english.yaml
 +++ b/lib/I18n/translations/english.yaml
-@@ -693,3 +693,31 @@ STR_TAPS_AND_GESTURES: "Taps and gestures"
+@@ -693,3 +693,43 @@ STR_TAPS_AND_GESTURES: "Taps and gestures"
  STR_PAGE_TURN_LONG_PRESS: "Page turn long press"
  
  STR_POWER_DOUBLE_CLICK: "Double click"
@@ -34,11 +34,23 @@ index 099a71f..6bab261 100644
 +STR_UPDATE_NO_FILE: "The latest release has no file for this reader."
 +STR_UPDATE_NO_CONNECTION: "No secure connection to GitHub. Nothing was installed. Check the Wi-Fi and try again."
 +STR_UPDATE_REPLACES: "The new version replaces the other firmware stored in the reader. If it crashes while starting, the reader tries to return to the current version."
++STR_TAILSCALE_KEY_EXPIRED: "Expired"
++STR_TAILSCALE_EXPIRED_HINT: "The registration in Tailscale ended. Put a new key in tailscale-key.txt on the SD card and connect."
++STR_TAILSCALE_SYNC_BLOCKED: "Not sent: no Tailscale connection"
++STR_TAILSCALE_TEST: "Test connection"
++STR_TAILSCALE_TEST_NAME: "Address"
++STR_TAILSCALE_TEST_SERVER: "Server"
++STR_TAILSCALE_TEST_RUNNING: "Testing..."
++STR_TAILSCALE_TEST_FAILED: "Failed"
++STR_TAILSCALE_TEST_NO_SERVER: "Set up CrossPoint Sync or a catalog first."
++STR_TAILSCALE_TEST_NO_NAME: "This name was not found. Check it, and the name servers in the Tailscale admin page."
++STR_TAILSCALE_TEST_NO_ANSWER: "No answer. Check that the server is on and in Tailscale, its access rules, and the relay region."
++STR_TAILSCALE_TEST_REFUSED: "The device answered, but nothing runs on this port. Check the port and the program."
 diff --git a/lib/I18n/translations/portuguese-BR.yaml b/lib/I18n/translations/portuguese-BR.yaml
-index c3886e8..a660909 100644
+index c3886e8..505ab00 100644
 --- a/lib/I18n/translations/portuguese-BR.yaml
 +++ b/lib/I18n/translations/portuguese-BR.yaml
-@@ -661,3 +661,31 @@ STR_BT_CONNECTED_TO: "Conectado a %s"
+@@ -661,3 +661,43 @@ STR_BT_CONNECTED_TO: "Conectado a %s"
  STR_BT_LOW_MEMORY: "Bluetooth: memória insuficiente"
  STR_BT_HOLD: "segurar"
  STR_BT_MAPPING_CLEARED: "Mapeamento limpo"
@@ -70,3 +82,15 @@ index c3886e8..a660909 100644
 +STR_UPDATE_NO_FILE: "A última versão publicada não tem um arquivo para este leitor."
 +STR_UPDATE_NO_CONNECTION: "Sem conexão segura com o GitHub. Nada foi instalado. Confira o Wi-Fi e tente de novo."
 +STR_UPDATE_REPLACES: "A nova versão substitui o outro firmware guardado no leitor. Se ela travar ao iniciar, o leitor tenta voltar para a versão atual."
++STR_TAILSCALE_KEY_EXPIRED: "Vencido"
++STR_TAILSCALE_EXPIRED_HINT: "O cadastro no Tailscale venceu. Ponha uma chave nova em tailscale-key.txt no cartão e conecte."
++STR_TAILSCALE_SYNC_BLOCKED: "Não enviado: sem conexão com o Tailscale"
++STR_TAILSCALE_TEST: "Testar conexão"
++STR_TAILSCALE_TEST_NAME: "Endereço"
++STR_TAILSCALE_TEST_SERVER: "Servidor"
++STR_TAILSCALE_TEST_RUNNING: "Testando..."
++STR_TAILSCALE_TEST_FAILED: "Falhou"
++STR_TAILSCALE_TEST_NO_SERVER: "Configure antes o CrossPoint Sync ou um catálogo."
++STR_TAILSCALE_TEST_NO_NAME: "Este nome não foi encontrado. Confira o nome e os servidores de nomes no painel do Tailscale."
++STR_TAILSCALE_TEST_NO_ANSWER: "Sem resposta. Veja se o servidor está ligado e no Tailscale, as regras de acesso e a região do relay."
++STR_TAILSCALE_TEST_REFUSED: "O aparelho respondeu, mas nada funciona nesta porta. Confira a porta e o programa."

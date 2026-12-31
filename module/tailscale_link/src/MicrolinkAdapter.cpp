@@ -69,6 +69,8 @@ void MicrolinkAdapter::forgetKey() {
   if (credentials) credentials->wipeKey();
 }
 
+bool MicrolinkAdapter::renewDeviceKey() { return microlink_forget_node_key() == ESP_OK; }
+
 bool MicrolinkAdapter::start(const char* authKey, const char* deviceName, const uint16_t relayRegion) {
   if (handle != nullptr || !useExternalMemoryForTls()) return false;
 

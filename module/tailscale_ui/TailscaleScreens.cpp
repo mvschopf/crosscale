@@ -85,6 +85,8 @@ const char* errorText() {
       return tr(STR_TAILSCALE_KEY_INVALID_HINT);
     case ConnectionError::KeyRejected:
       return tr(STR_TAILSCALE_KEY_REJECTED_HINT);
+    case ConnectionError::RegistrationExpired:
+      return tr(STR_TAILSCALE_EXPIRED_HINT);
     case ConnectionError::StartFailed:
       return tr(STR_TAILSCALE_START_FAILED);
     case ConnectionError::LinkFailed:

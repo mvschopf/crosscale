@@ -20,6 +20,7 @@ struct FakeMicrolink {
   std::atomic<int> peers{2};                // The last one is offline
   std::atomic<int> sendsWithoutSession{0};  // Datagrams refused before there is a session
   std::atomic<bool> socketFails{false};
+  std::atomic<int> nodeKeysForgotten{0};
   std::atomic<microlink_s*> last{nullptr};
   std::atomic<const char*> lastKey{nullptr};  // Stays readable after abandon()
 

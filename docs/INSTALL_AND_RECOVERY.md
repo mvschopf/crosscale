@@ -48,11 +48,11 @@ To update later, use "Check for Updates", or return to the official one first.
 Since 0.5.0, with a published release:
 
 1. Charge the battery, and keep the official 2.1.0 `.bin` on the SD card.
-2. On the reader: Settings > System > "Check for Updates". It joins Wi-Fi, without Tailscale, and looks for a newer Crosscale.
+2. On the reader: Settings > System > "Check for Updates". It joins Wi-Fi, without Tailscale, and looks for a newer CrosScale.
 3. If there is one, the screen shows both versions. Select "Update" and wait for the restart.
 
 The first update of this kind **replaces the official firmware stored in the reader**. From then on the automatic return goes back to
-the Crosscale version that made the update, which was working. Going back to the official one still works, with its `.bin`.
+the CrosScale version that made the update, which was working. Going back to the official one still works, with its `.bin`.
 
 If the download fails, the reader goes on with the current version. Repeat the update soon: until one succeeds, the other area may be
 incomplete, and then the automatic return has nothing to go back to.
@@ -61,9 +61,9 @@ incomplete, and then the automatic return has nothing to go back to.
 
 The only way for versions before 0.5.0.
 
-1. Copy the official 2.1.0 `.bin` and the new Crosscale `.bin` to the SD card.
+1. Copy the official 2.1.0 `.bin` and the new CrosScale `.bin` to the SD card.
 2. Install the **official** one and let it start. The "Tailscale" row disappears from Settings > Connectivity.
-3. Install the new Crosscale once.
+3. Install the new CrosScale once.
 
 The official firmware is then in the other area again. The Tailscale registration and the settings stay, so no new key is needed.
 
@@ -121,11 +121,12 @@ Try these in order. Stop at the first one that works. The first three need no US
 | The other area is empty or damaged | It stays where it is, because there is nothing better to start |
 | A fault in the return itself, or damage to the flash memory | No protection |
 
-After an update from the reader, both areas hold a Crosscale. If both fail in the same way, for example because of a file on the
+After an update from the reader, both areas hold a CrosScale. If both fail in the same way, for example because of a file on the
 SD card, the reader goes from one to the other every three crashes. Recovery mode still opens.
 
 The official firmware does not have this protection. Once the reader is back there, it behaves as it always did.
 
 The reports for [0.2.2](../reports/0.2.2-tests.md), [0.2.3](../reports/0.2.3.md), [0.3.0](../reports/0.3.0.md), [0.4.0](../reports/0.4.0.md),
-[0.5.0](../reports/0.5.0.md) and [0.6.0](../reports/0.6.0.md) have the results. On a real reader, only the
-installation of 0.2.2, 0.2.3, 0.3.0 and 0.4.0 from the SD card is confirmed. Recovery, the automatic return and the update from the reader were tried only in the emulator.
+[0.5.0](../reports/0.5.0.md), [0.6.0](../reports/0.6.0.md) and [0.7.0](../reports/0.7.0.md) have the results. On a real reader, only the
+installation of 0.2.2, 0.2.3, 0.3.0 and 0.4.0 from the SD card is confirmed, and that of 0.6.0 with "Check for Updates". Recovery
+and the automatic return were tried only in the emulator.

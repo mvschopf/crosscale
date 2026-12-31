@@ -1,0 +1,27 @@
+# Tailscale on but without a key, then CrossPoint Sync > Authenticate: nothing may be sent
+timeout:240
+ready
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+touch:30,62
+wait-screen
+touch:240,324
+wait-screen
+swipe:up
+wait-quiet:2
+# In the part of the row that is the same in English and Portuguese
+touch:240,737
+wait-log:\[TS\] Stopped, error=1
+wait-quiet:3
+touch:240,700
+wait-log:Sync request not sent
+wait-quiet:3
+shot:blocked
+expect-no-log:Auth response
+expect-no-log:Guru Meditation
