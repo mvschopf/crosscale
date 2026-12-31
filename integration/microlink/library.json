@@ -1,0 +1,23 @@
+{
+  "name": "MicroLink",
+  "version": "2.3.0",
+  "description": "PlatformIO manifest for the MicroLink component",
+  "license": "MIT AND BSD-3-Clause",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "build": {
+    "srcDir": ".",
+    "includeDir": "include",
+    "srcFilter": ["-<*>", "+<src/*.c>", "+<components/wireguard_lwip/src/*.c>", "+<components/wireguard_lwip/src/crypto/refc/*.c>"],
+    "flags": [
+      "-I.",
+      "-Iinclude",
+      "-Isrc",
+      "-Icomponents/wireguard_lwip/src",
+      "-Icomponents/wireguard_lwip/src/crypto/refc",
+      "-DWIREGUARD_CRYPTO_REFC=1",
+      "-include microlink_config.h",
+      "-O2"
+    ]
+  }
+}

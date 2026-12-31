@@ -1,0 +1,28 @@
+timeout:240
+ready
+# Settings, Connectivity, Tailscale, on
+touch:240,634
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+# Back to the home screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+shot:home
+# OPDS Browser: the tailnet's name server says nothing about this name. After it, the
+# reader asks the Wi-Fi's server, and shows the error when that one fails too
+touch:240,490
+wait-log:\[TS\] State 2
+wait-log:The tailnet's name server did not answer
+wait-screen
+wait-quiet:15
+shot:error
+expect-no-log:Guru Meditation

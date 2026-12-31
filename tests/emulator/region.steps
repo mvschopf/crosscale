@@ -1,0 +1,34 @@
+timeout:240
+ready
+# Settings
+touch:240,562
+wait-screen
+# Connectivity
+touch:240,530
+wait-screen
+# Tailscale
+touch:240,200
+wait-screen
+# Turn on
+touch:240,138
+wait-screen
+shot:default_region
+# Relay region: Sao Paulo is selected, choose Sydney
+touch:240,448
+wait-screen
+shot:regions
+# Sydney is further down
+swipe:up
+wait-screen
+wait-quiet:3
+shot:scrolled
+touch:240,572
+wait-screen
+wait-quiet:3
+shot:chosen
+# Connect: the relay of the new region is used (test_connection.sh asks the network)
+touch:240,386
+wait-log:\[TS\] State 2
+wait-quiet:15
+shot:connected
+expect-no-log:Guru Meditation

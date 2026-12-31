@@ -1,0 +1,38 @@
+# Tailscale on, then open the book and receive the position of another device
+timeout:240
+ready
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+touch:240,346
+wait-screen
+touch:240,138
+wait-quiet:4
+shot:before
+# More > Sync Progress
+touch:240,400
+wait-quiet:2
+touch:381,752
+wait-quiet:2
+swipe:up
+wait-quiet:2
+swipe:up
+wait-quiet:2
+touch:240,598
+wait-log:\[TS\] State 2
+expect-no-log:ml_derp
+wait-log:ESP-ROM
+ready
+shot:after
+expect-no-log:Guru Meditation

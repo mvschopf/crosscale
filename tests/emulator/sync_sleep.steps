@@ -1,0 +1,34 @@
+# Tailscale on, then read three pages and put the reader to sleep
+timeout:240
+ready
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+touch:240,346
+wait-screen
+touch:240,138
+wait-quiet:4
+press:down
+wait-quiet:2
+press:down
+wait-quiet:2
+press:down
+wait-quiet:2
+press:power:1500
+wait-log:\[TS\] State 2
+expect-no-log:ml_derp
+wait-log:Sync on sleep: progress upload result=0
+wait-quiet:5
+shot:asleep
+expect-no-log:Guru Meditation

@@ -1,0 +1,27 @@
+# Leaving the connect screen while it authenticates must end the connection
+timeout:240
+ready
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+# Connect now: joins Wi-Fi and opens the connect screen
+touch:240,386
+wait-log:ml_stun: DNS
+shot:connecting
+# Tap to continue without Tailscale
+touch:240,600
+wait-log:\[TS\] Stopped, error=6
+expect-no-log:\[TS\] State 2
+wait-quiet:3
+shot:cancelled
+# It still connects when asked again
+touch:240,386
+wait-log:\[TS\] State 2
+wait-quiet:3
+shot:connected
+expect-no-log:Guru Meditation

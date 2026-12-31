@@ -1,0 +1,35 @@
+timeout:240
+ready
+# Settings, Connectivity, Tailscale, on
+touch:240,634
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+# Back to the home screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+shot:home
+# OPDS Browser: the first page has 50 books with long descriptions
+touch:240,490
+wait-log:\[TS\] State 2
+expect-no-log:Failed to allocate
+wait-quiet:15
+shot:list
+# Open a book of that list and download it
+touch:240,145
+wait-screen
+touch:240,745
+wait-quiet:15
+shot:downloaded
+expect-no-log:Failed to allocate
+expect-no-log:Low heap for download
+expect-no-log:Download failed
+expect-no-log:Guru Meditation

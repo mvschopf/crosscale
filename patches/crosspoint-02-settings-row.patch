@@ -1,0 +1,42 @@
+diff --git a/src/activities/settings/SettingsActivity.cpp b/src/activities/settings/SettingsActivity.cpp
+index a9abb2d..488db82 100644
+--- a/src/activities/settings/SettingsActivity.cpp
++++ b/src/activities/settings/SettingsActivity.cpp
+@@ -40,6 +40,7 @@
+ #include "components/UIThemeTokens.h"
+ #include "components/UiAppHelpers.h"
+ #include "fontIds.h"
++#include "tailscale/TailscaleScreens.h"
+ #include "util/PluginEvents.h"
+ 
+ namespace fui = freeink::ui;
+@@ -197,6 +198,7 @@ void SettingsActivity::rebuildSettings() {
+   addAction(SettingsSection::Library, StrId::STR_LIBRARY_REBUILD, SettingAction::RefreshLibrary);
+ 
+   addAction(SettingsSection::Network, StrId::STR_WIFI_NETWORKS, SettingAction::Network);
++  addAction(SettingsSection::Network, StrId::STR_TAILSCALE, SettingAction::Tailscale);
+   if (bleturner::status().compiledIn) {
+     addAction(SettingsSection::Network, StrId::STR_BT_PAGE_TURNER, SettingAction::Bluetooth);
+   }
+@@ -442,6 +444,9 @@ void SettingsActivity::toggleSelectedSetting() {
+         });
+         break;
+       }
++      case SettingAction::Tailscale:
++        tailscale::openSettingsScreen(*this, renderer, mappedInput);
++        break;
+       case SettingAction::Bluetooth: {
+         auto activity = makeUniqueNoThrow<BleSettingsActivity>(renderer, mappedInput);
+         if (!activity) {
+diff --git a/src/activities/settings/SettingsActivity.h b/src/activities/settings/SettingsActivity.h
+index 107b886..da01b0d 100644
+--- a/src/activities/settings/SettingsActivity.h
++++ b/src/activities/settings/SettingsActivity.h
+@@ -22,6 +22,7 @@ enum class SettingAction {
+   KOReaderSync,
+   OPDSBrowser,
+   Network,
++  Tailscale,
+   Bluetooth,
+   ClearCache,
+   RefreshLibrary,

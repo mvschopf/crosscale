@@ -1,0 +1,93 @@
+CROSSCALE
+Tailscale for CrossPoint on the Xteink X4 Pro
+Installation and use
+Version 0.5.0, for CrossPoint 2.1.0. Do not use older versions.
+
+
+BEFORE INSTALLING
+
+Version 0.5.0 was tested in an emulator only. 0.4.0 works on one real reader, as its owner reported on 2026-12-31. Other
+units may differ. If the firmware crashes or freezes three times in a row while starting, the reader returns by itself to the
+firmware it had before. This does not catch every failure. With a reader whose USB is locked (some from third-party
+stores), a failure that escapes it may have no way out. Decide with that in mind.
+
+1. The official CrossPoint 2.1.0 must be installed and working. It is what the reader returns to.
+2. Try recovery mode once, now: with the reader asleep and the cable unplugged, hold the lower side button and Power
+   until the list of firmware files appears. Do not choose any. If the list does not appear, do not install.
+3. Charge the battery.
+
+
+INSTALL (X4 PRO ONLY)
+
+1. Download the official X4 Pro .bin from the CrossPoint 2.1.0 page. This is your way back.
+   https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.1.0
+2. Copy both .bin files to the SD card.
+3. On the reader, open Settings > System > "SD Card Firmware Update" and select
+   crosscale-0.5.0-x4pro.bin
+
+
+UPDATE FROM A CROSSCALE BEFORE 0.5.0
+
+1. Install the OFFICIAL 2.1.0 .bin first, with the same menu, and let it start. The Tailscale row disappears.
+2. Then install crosscale-0.5.0-x4pro.bin once.
+
+This keeps the official firmware as the one the reader returns to. No new Tailscale key is needed.
+
+
+UPDATE FROM 0.5.0 ON
+
+1. Open Settings > System > "Check for Updates". It looks for a newer version in https://github.com/mvschopf/crosscale
+2. If there is one, select "Update" and wait for the restart.
+
+The first update of this kind replaces the official firmware stored in the reader. After that, the reader returns to the
+Crosscale version that made the update. Keep the official .bin on the SD card. If a download fails, repeat it soon.
+
+
+CONNECT
+
+1. In the Tailscale admin console, create an auth key that is not reusable and expires soon. Never share it.
+   https://login.tailscale.com/admin/settings/keys
+2. Save only the key in a file named tailscale-key.txt in the root of the SD card. The reader erases the file
+   after the first successful connection.
+3. Open Settings > Connectivity > Tailscale, turn it on and select "Connect now".
+4. Check that the screen shows a 100.x IP address.
+5. In CrossPoint, use your servers' 100.x addresses, or their names if your own DNS server is listed under
+   "Nameservers" in the Tailscale admin console. Names ending in .ts.net do not work.
+
+The row "Relay region" on the Tailscale screen starts as Sao Paulo. On the server, run "tailscale netcheck". If "Nearest
+DERP" is another place, choose that one on the reader. Otherwise it may not reach the server away from its own network.
+
+
+SYNC READING PROGRESS (CROSSPOINT SYNC)
+
+1. Open Settings > Connectivity > CrossPoint Sync.
+2. Enter the user name and password of your sync server.
+3. Set the sync server URL to http://100.x.x.x:port, with the server's Tailscale address and port, or to its name, such as
+   https://sync.home.example/path. The reader accepts any certificate, so there is none to install.
+4. Set the server type to CrossPoint for a CrossPoint Sync server, or KoSync for a plain KOReader sync server.
+5. Select "Authenticate" to test the login.
+6. To sync by hand: open a book, tap the center of the page, then "..." and "Sync Progress".
+7. To sync whenever the reader sleeps: turn on "Sync On Sleep". It is skipped when the battery is below 20%.
+
+
+GO BACK TO THE ORIGINAL
+
+Repeat install step 3 with the official .bin.
+
+If CrossPoint does not open normally: unplug the cable and, with the reader asleep, hold the lower side button and
+Power until the list of firmware files appears. Select the official .bin.
+
+If the reader restarts a few times and the Tailscale row is missing from Settings > Connectivity, it returned to the
+previous firmware by itself. Do not install again, and report it.
+
+From the SD card, install this firmware only over the official one, and only once. Installing it over itself would erase
+the firmware that the reader returns to.
+
+docs/INSTALL_AND_RECOVERY.md in the zip has every step, and what the automatic return does not catch.
+
+
+STATUS
+
+0.5.0 was tested in an emulator only. 0.4.0 works on one real X4 Pro, also away from home. New in this version: "Check for
+Updates" finds new versions of Crosscale. If something fails, please report the exact message on the
+screen.

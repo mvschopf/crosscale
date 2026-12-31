@@ -1,0 +1,38 @@
+timeout:240
+ready
+# Settings
+touch:240,562
+wait-screen
+# Connectivity
+touch:240,530
+wait-screen
+# Tailscale
+touch:240,200
+wait-screen
+# Turn on
+touch:240,138
+wait-screen
+shot:key-found
+# Connect now
+touch:240,386
+wait-log:\[TS\] State 2
+expect-no-log:ml_derp
+wait-quiet:3
+shot:connected
+# Disconnect
+touch:240,386
+wait-log:\[TS\] Stopped, error=0
+wait-quiet:3
+# The key file is gone
+shot:disconnected
+# Connect again, without a key
+touch:240,386
+wait-log:\[TS\] State 2
+wait-quiet:3
+shot:connected-again
+# Leave: ends the network session
+touch:30,62
+wait-log:ESP-ROM
+ready
+shot:left
+expect-no-log:Guru Meditation

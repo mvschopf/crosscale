@@ -1,0 +1,21 @@
+# Settings, System, Check for Updates: accepts an update whose download fails
+timeout:600
+ready
+touch:240,562
+wait-screen
+touch:240,145
+wait-screen
+touch:240,437
+wait-quiet:20
+shot:offer
+touch:240,457
+wait-log:Firmware install
+wait-quiet:5
+shot:result
+# The reader still works, with the same version
+touch:240,400
+wait-log:ESP-ROM
+ready
+shot:after
+expect-no-log:Update completed
+expect-no-log:Guru Meditation

@@ -1,0 +1,15 @@
+# Settings, System, Check for Updates: installs the update and starts it
+timeout:900
+ready
+touch:240,562
+wait-screen
+touch:240,145
+wait-screen
+touch:240,437
+wait-quiet:20
+shot:offer
+touch:240,457
+wait-log:Update completed
+wait-log:ESP-ROM
+ready:900
+shot:started

@@ -1,0 +1,19 @@
+# Installs the broken firmware from the card and waits for the previous one
+timeout:400
+ready
+touch:240,562
+wait-screen
+touch:240,145
+wait-screen
+touch:240,510
+wait-screen
+touch:240,145
+wait-quiet:4
+touch:240,475
+wait-log:ESP-ROM
+ready:900
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+shot:returned

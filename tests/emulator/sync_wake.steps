@@ -1,0 +1,45 @@
+# Sleeps, wakes up and connects again, twice
+timeout:240
+ready
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+touch:240,346
+wait-screen
+touch:240,138
+wait-quiet:4
+press:down
+wait-quiet:2
+press:down
+wait-quiet:2
+press:down
+wait-quiet:2
+press:power:1500
+wait-log:\[TS\] State 2
+expect-no-log:ml_derp
+wait-log:Sync on sleep: progress upload result=0
+wait-quiet:5
+shot:asleep
+press:power:1500
+ready
+shot:awake
+press:down
+wait-quiet:2
+press:power:1500
+wait-log:\[TS\] State 2
+wait-log:Sync on sleep: progress upload result=0
+wait-quiet:5
+press:power:1500
+ready
+expect-no-log:Guru Meditation

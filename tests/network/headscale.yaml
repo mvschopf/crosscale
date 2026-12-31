@@ -1,0 +1,35 @@
+# Control server for connection tests. It listens only on this computer.
+server_url: http://127.0.0.1:80
+listen_addr: 127.0.0.1:80
+metrics_listen_addr: 127.0.0.1:19090
+grpc_listen_addr: 127.0.0.1:15443
+noise:
+  private_key_path: @STATE@/noise_private.key
+prefixes:
+  v4: 100.64.0.0/10
+  v6: fd7a:115c:a1e0::/48
+derp:
+  server:
+    enabled: false
+  urls: []
+  paths:
+    - @STATE@/derp.yaml
+  auto_update_enabled: false
+disable_check_updates: true
+database:
+  type: sqlite
+  sqlite:
+    path: @STATE@/db.sqlite
+dns:
+  magic_dns: false
+  # The first device to join, the test server, answers for every name (tests/network/dns.py),
+  # and also for one domain of its own.
+  override_local_dns: true
+  nameservers:
+    global:
+      - 100.64.0.1
+    split:
+      office.example:
+        - 100.64.0.1
+unix_socket: @STATE@/headscale.sock
+unix_socket_permission: "0700"

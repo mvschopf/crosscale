@@ -1,0 +1,26 @@
+diff --git a/components/microlink/include/microlink.h b/components/microlink/include/microlink.h
+index 92ac2c9..5bd1d88 100644
+--- a/components/microlink/include/microlink.h
++++ b/components/microlink/include/microlink.h
+@@ -31,6 +31,7 @@ typedef struct {
+     bool enable_stun;           /* Enable STUN endpoint discovery */
+     bool enable_disco;          /* Enable DISCO NAT traversal */
+     uint8_t max_peers;          /* Max simultaneous peers (default: 16) */
++    uint16_t derp_region;       /* Preferred DERP region (0 = CONFIG_ML_DERP_REGION) */
+     int8_t wifi_tx_power_dbm;   /* WiFi TX power in dBm (0 = default 19.5) */
+ 
+     /* Priority peer: guaranteed a WG slot even when peer table is full.
+diff --git a/components/microlink/include/microlink_internal.h b/components/microlink/include/microlink_internal.h
+index 6639ef3..c37a1aa 100644
+--- a/components/microlink/include/microlink_internal.h
++++ b/components/microlink/include/microlink_internal.h
+@@ -118,7 +118,8 @@ extern "C" {
+  * help text. ML_DERP_HOST/_PORT stay hardcoded: they're only a bootstrap
+  * fallback used before the first DERPMap arrives (ml_derp.c's ml_derp_connect
+  * uses the real per-region host from the parsed DERPMap once available). */
+-#define ML_DERP_REGION          CONFIG_ML_DERP_REGION
++/* Used only where the handle is called ml */
++#define ML_DERP_REGION          (ml->config.derp_region ? ml->config.derp_region : CONFIG_ML_DERP_REGION)
+ #define ML_DERP_HOST            "derp9e.tailscale.com"
+ #define ML_DERP_PORT            443
+ 

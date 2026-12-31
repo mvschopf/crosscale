@@ -1,0 +1,35 @@
+timeout:240
+ready
+# Settings, Connectivity, Tailscale, on
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+touch:240,386
+wait-log:\[TS\] State 2
+wait-quiet:3
+touch:240,386
+wait-log:\[TS\] Stopped, error=0
+wait-quiet:3
+heap:before
+repeat:4
+# Connect
+touch:240,386
+wait-log:\[TS\] State 2
+wait-quiet:3
+heap:connected{i}
+# Disconnect
+touch:240,386
+wait-log:\[TS\] Stopped, error=0
+wait-quiet:3
+heap:after{i}
+end
+# Closed TCP connections keep their memory for two minutes
+wait:130
+heap:settled
+shot:end
+expect-no-log:Guru Meditation

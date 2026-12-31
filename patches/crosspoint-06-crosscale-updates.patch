@@ -1,0 +1,278 @@
+diff --git a/src/activities/settings/OtaUpdateActivity.cpp b/src/activities/settings/OtaUpdateActivity.cpp
+index a348bef..b817d8a 100644
+--- a/src/activities/settings/OtaUpdateActivity.cpp
++++ b/src/activities/settings/OtaUpdateActivity.cpp
+@@ -11,6 +11,7 @@
+ #include "components/UITheme.h"
+ #include "fontIds.h"
+ #include "network/OtaUpdater.h"
++#include "updates/CrosscaleVersion.h"
+ 
+ void OtaUpdateActivity::onWifiSelectionComplete(const bool success) {
+   if (!success) {
+@@ -30,10 +31,11 @@ void OtaUpdateActivity::onWifiSelectionComplete(const bool success) {
+   const auto res = updater.checkForUpdate();
+   // NO_UPDATE here means the release carries no firmware asset for this board
+   // (expected until per-board assets are published) — not a failure.
+-  if (res == OtaUpdater::NO_UPDATE) {
++  if (res == OtaUpdater::NO_UPDATE || res == OtaUpdater::NO_RELEASE) {
+     LOG_DBG("OTA", "No firmware asset for this board in latest release");
+     {
+       RenderLock lock(*this);
++      failedDetail = res == OtaUpdater::NO_RELEASE ? tr(STR_UPDATE_NO_RELEASE) : tr(STR_UPDATE_NO_FILE);
+       state = NO_UPDATE;
+     }
+     return;
+@@ -42,6 +44,7 @@ void OtaUpdateActivity::onWifiSelectionComplete(const bool success) {
+     LOG_DBG("OTA", "Update check failed: %d", res);
+     {
+       RenderLock lock(*this);
++      if (res == OtaUpdater::HTTP_ERROR) failedDetail = tr(STR_UPDATE_NO_CONNECTION);
+       state = FAILED;
+     }
+     return;
+@@ -82,7 +85,7 @@ void OtaUpdateActivity::onEnter() {
+ 
+   // Launch WiFi selection subactivity
+   LOG_DBG("OTA", "Launching WifiSelectionActivity...");
+-  startActivityForResult(std::make_unique<WifiSelectionActivity>(renderer, mappedInput),
++  startActivityForResult(std::make_unique<WifiSelectionActivity>(renderer, mappedInput, true, false),
+                          [this](const ActivityResult& result) { onWifiSelectionComplete(!result.isCancelled); });
+ }
+ 
+@@ -100,6 +103,13 @@ void OtaUpdateActivity::onExit() {
+   }
+ }
+ 
++void OtaUpdateActivity::renderDetail(const int y) const {
++  const int side = UITheme::getInstance().getMetrics().contentSidePadding;
++  const Rect bounds{side, y, renderer.getScreenWidth() - side * 2, renderer.getScreenHeight() - y};
++  UITheme::drawCenteredWrappedText(renderer, bounds, UI_10_FONT_ID, failedDetail, 4, true, EpdFontFamily::REGULAR,
++                                   UITheme::TextVerticalAlignment::TOP);
++}
++
+ void OtaUpdateActivity::render(RenderLock&&) {
+   const auto& metrics = UITheme::getInstance().getMetrics();
+   const auto pageWidth = renderer.getScreenWidth();
+@@ -133,9 +143,15 @@ void OtaUpdateActivity::render(RenderLock&&) {
+     // Cancel/Update popup doesn't cover it (same layout as ConfirmationActivity).
+     const int infoTop = pageHeight / 6;
+     renderer.drawText(UI_10_FONT_ID, metrics.contentSidePadding, infoTop,
+-                      (std::string(tr(STR_CURRENT_VERSION)) + CROSSPOINT_VERSION).c_str());
++                      (std::string(tr(STR_CURRENT_VERSION)) + CROSSCALE_VERSION).c_str());
+     renderer.drawText(UI_10_FONT_ID, metrics.contentSidePadding, infoTop + height + metrics.verticalSpacing,
+                       (std::string(tr(STR_NEW_VERSION)) + updater.getLatestVersion()).c_str());
++    int warningY = pageHeight * 2 / 3;  // Below the popup
++    const int textWidth = pageWidth - metrics.contentSidePadding * 2;
++    for (const auto& line : renderer.wrappedText(UI_10_FONT_ID, tr(STR_UPDATE_REPLACES), textWidth, 5)) {
++      renderer.drawText(UI_10_FONT_ID, metrics.contentSidePadding, warningY, line.c_str());
++      warningY += height;
++    }
+ 
+     if (confirmPopup.processRender(renderer, mappedInput)) return;
+   } else if (state == UPDATE_IN_PROGRESS) {
+@@ -160,13 +176,12 @@ void OtaUpdateActivity::render(RenderLock&&) {
+     }
+   } else if (state == NO_UPDATE) {
+     renderer.drawCenteredText(UI_10_FONT_ID, top, tr(STR_NO_UPDATE), true, EpdFontFamily::BOLD);
++    renderDetail(barY);
+     const auto labels = mappedInput.mapLabels(tr(STR_BACK), "", "", "");
+     GUI.drawButtonHints(renderer, labels.btn1, labels.btn2, labels.btn3, labels.btn4);
+   } else if (state == FAILED) {
+     renderer.drawCenteredText(UI_10_FONT_ID, top, tr(STR_UPDATE_FAILED), true, EpdFontFamily::BOLD);
+-    if (failedDetail != nullptr) {
+-      renderer.drawCenteredText(UI_10_FONT_ID, top + height + metrics.verticalSpacing, failedDetail);
+-    }
++    renderDetail(barY);
+     const auto labels = mappedInput.mapLabels(tr(STR_BACK), "", "", "");
+     GUI.drawButtonHints(renderer, labels.btn1, labels.btn2, labels.btn3, labels.btn4);
+   } else if (state == FINISHED) {
+@@ -206,7 +221,8 @@ void OtaUpdateActivity::runUpdateInstall() {
+     LOG_DBG("OTA", "Update failed: %d", res);
+     {
+       RenderLock lock(*this);
+-      failedDetail = res == OtaUpdater::WRONG_DEVICE_ERROR ? tr(STR_FIRMWARE_WRONG_DEVICE) : nullptr;
++      if (res == OtaUpdater::WRONG_DEVICE_ERROR) failedDetail = tr(STR_FIRMWARE_WRONG_DEVICE);
++      if (res == OtaUpdater::HTTP_ERROR) failedDetail = tr(STR_UPDATE_NO_CONNECTION);
+       state = FAILED;
+     }
+     requestUpdate();
+diff --git a/src/activities/settings/OtaUpdateActivity.h b/src/activities/settings/OtaUpdateActivity.h
+index 6913d4f..e985479 100644
+--- a/src/activities/settings/OtaUpdateActivity.h
++++ b/src/activities/settings/OtaUpdateActivity.h
+@@ -22,7 +22,7 @@ class OtaUpdateActivity : public Activity {
+   State state = WIFI_SELECTION;
+   unsigned int lastUpdaterPercentage = UNINITIALIZED_PERCENTAGE;
+   OtaUpdater updater;
+-  // Optional detail line shown under the generic "Update failed" heading.
++  // Optional detail shown under the "Update failed" or "No update available" heading.
+   // Points into the i18n string table (flash-resident, so no lifetime concern);
+   // nullptr means no extra detail.
+   const char* failedDetail = nullptr;
+@@ -32,6 +32,7 @@ class OtaUpdateActivity : public Activity {
+ 
+   void onWifiSelectionComplete(bool success);
+   void runUpdateInstall();
++  void renderDetail(int y) const;
+ 
+  public:
+   explicit OtaUpdateActivity(GfxRenderer& renderer, MappedInputManager& mappedInput)
+diff --git a/src/network/OtaUpdater.cpp b/src/network/OtaUpdater.cpp
+index 1f64b22..242b7d2 100644
+--- a/src/network/OtaUpdater.cpp
++++ b/src/network/OtaUpdater.cpp
+@@ -17,13 +17,12 @@
+ 
+ #include "FirmwareBoardTag.h"
+ #include "FirmwareFlasher.h"
+-
+-namespace {
+-constexpr char latestReleaseUrl[] = "https://api.github.com/repos/crosspoint-reader/crosspoint-reader/releases/latest";
+-}  // namespace
++#include "updates/CrosscaleVersion.h"
++#include "updates/Release.h"
++#include "updates/VerifiedFetch.h"
+ 
+ OtaUpdater::OtaUpdaterError OtaUpdater::checkForUpdate() {
+-  LOG_DBG("OTA", "Checking for update (current: %s)", CROSSPOINT_VERSION);
++  LOG_DBG("OTA", "Checking for update (current: %s)", CROSSCALE_VERSION);
+ 
+   // Stream the ~32KB release JSON straight into the parser as it arrives.
+   // Buffering the whole body in a std::string would add a growing allocation
+@@ -38,7 +37,7 @@ OtaUpdater::OtaUpdaterError OtaUpdater::checkForUpdate() {
+   }
+   ReleaseJsonParser& releaseParser = *releaseParserPtr;
+   releaseParser.setFirmwareAssetName("");
+-  // Each board updates from crosspoint-<version>-<device>.bin. The combined
++  // Each board updates from crosscale-<version>-<device>.bin. The combined
+   // C3 image uses x3-x4; other asset suffixes match their firmware board tag.
+   const bool isX4 = board_tag::boardNameLen() == 2 && memcmp(board_tag::boardName(), "x4", 2) == 0;
+   char assetSuffix[20] = "-x3-x4";
+@@ -46,23 +45,24 @@ OtaUpdater::OtaUpdaterError OtaUpdater::checkForUpdate() {
+     snprintf(assetSuffix, sizeof(assetSuffix), "-%.*s", static_cast<int>(board_tag::boardNameLen()),
+              board_tag::boardName());
+   }
+-  char assetName[48] = {};
++  std::string assetName;
+   bool assetNameSet = false;
+-  const bool ok = HttpDownloader::fetchUrl(latestReleaseUrl, [&](const uint8_t* data, size_t len) {
++  const auto fetched = updates::fetchVerified(CROSSCALE_RELEASE_URL, [&](const uint8_t* data, size_t len) {
+     size_t offset = 0;
+     while (!assetNameSet && offset < len) {
+       releaseParser.feed(reinterpret_cast<const char*>(data + offset), 1);
+       offset++;
+       if (releaseParser.foundTag()) {
+-        snprintf(assetName, sizeof(assetName), "crosspoint-%s%s.bin", releaseParser.getTagName(), assetSuffix);
+-        releaseParser.setFirmwareAssetName(assetName);
++        assetName = updates::firmwareName(releaseParser.getTagName(), assetSuffix);
++        releaseParser.setFirmwareAssetName(assetName.c_str());
+         assetNameSet = true;
+       }
+     }
+     if (offset < len) releaseParser.feed(reinterpret_cast<const char*>(data + offset), len - offset);
+     return true;
+   });
+-  if (!ok) {
++  if (fetched == updates::FetchResult::NotFound) return NO_RELEASE;
++  if (fetched != updates::FetchResult::Ok) {
+     LOG_ERR("OTA", "Release check fetch failed");
+     return HTTP_ERROR;
+   }
+@@ -76,7 +76,7 @@ OtaUpdater::OtaUpdaterError OtaUpdater::checkForUpdate() {
+   }
+ 
+   if (!releaseParser.foundFirmware()) {
+-    LOG_INF("OTA", "No %s asset in latest release", assetName);
++    LOG_INF("OTA", "No %s asset in latest release", assetName.c_str());
+     return NO_UPDATE;
+   }
+ 
+@@ -92,46 +92,7 @@ OtaUpdater::OtaUpdaterError OtaUpdater::checkForUpdate() {
+ }
+ 
+ bool OtaUpdater::isUpdateNewer() const {
+-  if (!updateAvailable || latestVersion.empty() || latestVersion == CROSSPOINT_VERSION) {
+-    return false;
+-  }
+-
+-  int currentMajor, currentMinor, currentPatch;
+-  int latestMajor, latestMinor, latestPatch;
+-
+-  const auto currentVersion = CROSSPOINT_VERSION;
+-
+-  // semantic version check (only match on 3 segments)
+-  sscanf(latestVersion.c_str(), "%d.%d.%d", &latestMajor, &latestMinor, &latestPatch);
+-  sscanf(currentVersion, "%d.%d.%d", &currentMajor, &currentMinor, &currentPatch);
+-
+-  /*
+-   * Compare major versions.
+-   * If they differ, return true if latest major version greater than current major version
+-   * otherwise return false.
+-   */
+-  if (latestMajor != currentMajor) return latestMajor > currentMajor;
+-
+-  /*
+-   * Compare minor versions.
+-   * If they differ, return true if latest minor version greater than current minor version
+-   * otherwise return false.
+-   */
+-  if (latestMinor != currentMinor) return latestMinor > currentMinor;
+-
+-  /*
+-   * Check patch versions.
+-   */
+-  if (latestPatch != currentPatch) return latestPatch > currentPatch;
+-
+-  // If we reach here, it means all segments are equal.
+-  // One final check, if we're on an RC build (contains "-rc"), we should consider the latest version as newer even if
+-  // the segments are equal, since RC builds are pre-release versions.
+-  if (strstr(currentVersion, "-rc") != nullptr) {
+-    return true;
+-  }
+-
+-  return false;
++  return updateAvailable && updates::isNewer(latestVersion.c_str(), CROSSCALE_VERSION);
+ }
+ 
+ const std::string& OtaUpdater::getLatestVersion() const { return latestVersion; }
+@@ -153,7 +114,8 @@ OtaUpdater::OtaUpdaterError OtaUpdater::installUpdate(ProgressCallback onProgres
+   }
+ 
+   esp_ota_handle_t otaHandle = 0;
+-  esp_err_t esp_err = esp_ota_begin(updatePartition, OTA_SIZE_UNKNOWN, &otaHandle);
++  // Erases while writing, so the stored firmware survives if no download starts.
++  esp_err_t esp_err = esp_ota_begin(updatePartition, OTA_WITH_SEQUENTIAL_WRITES, &otaHandle);
+   if (esp_err != ESP_OK) {
+     LOG_ERR("OTA", "esp_ota_begin failed: %s", esp_err_to_name(esp_err));
+     return INTERNAL_UPDATE_ERROR;
+@@ -174,7 +136,7 @@ OtaUpdater::OtaUpdaterError OtaUpdater::installUpdate(ProgressCallback onProgres
+   // the inactive OTA slot, but esp_ota_abort() below means it never becomes
+   // the boot target.
+   board_tag::Scanner tagScanner;
+-  const bool fetchOk = HttpDownloader::fetchUrl(otaUrl, [&](const uint8_t* data, size_t len) {
++  const auto fetched = updates::fetchVerified(otaUrl.c_str(), [&](const uint8_t* data, size_t len) {
+     if (hdrLen < sizeof(hdr)) {
+       const size_t take = std::min(len, sizeof(hdr) - hdrLen);
+       std::memcpy(hdr + hdrLen, data, take);
+@@ -220,7 +182,7 @@ OtaUpdater::OtaUpdaterError OtaUpdater::installUpdate(ProgressCallback onProgres
+     return WRONG_DEVICE_ERROR;
+   }
+ 
+-  if (!fetchOk || !flashOk) {
++  if (fetched != updates::FetchResult::Ok) {
+     LOG_ERR("OTA", "Firmware install failed (%s)", flashOk ? "download" : "flash write");
+     esp_ota_abort(otaHandle);
+     return flashOk ? HTTP_ERROR : INTERNAL_UPDATE_ERROR;
+diff --git a/src/network/OtaUpdater.h b/src/network/OtaUpdater.h
+index 93a8075..9000d9c 100644
+--- a/src/network/OtaUpdater.h
++++ b/src/network/OtaUpdater.h
+@@ -22,6 +22,7 @@ class OtaUpdater {
+     INTERNAL_UPDATE_ERROR,
+     OOM_ERROR,
+     WRONG_DEVICE_ERROR,
++    NO_RELEASE,
+   };
+ 
+   size_t getProcessedSize() const { return processedSize; }

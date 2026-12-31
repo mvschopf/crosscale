@@ -1,0 +1,25 @@
+timeout:240
+ready
+# Settings
+touch:240,562
+wait-screen
+# Connectivity
+touch:240,530
+wait-screen
+# Tailscale
+touch:240,200
+wait-screen
+shot:off
+# Turn on
+touch:240,138
+wait-screen
+# Connect now
+touch:240,386
+wait-log:\[TS\] Stopped, error=3
+wait-quiet:3
+shot:message
+# Continue without Tailscale
+touch:240,700
+wait-screen
+shot:status
+expect-no-log:Guru Meditation

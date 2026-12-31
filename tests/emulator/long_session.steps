@@ -1,0 +1,24 @@
+# One hour connected without use, then a normal disconnection
+timeout:240
+ready
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+touch:240,386
+wait-log:\[TS\] State 2
+wait-quiet:3
+heap:start
+wait:1800
+heap:half
+wait:1800
+heap:end
+shot:end
+expect-no-log:\[TS\] State 3
+touch:240,386
+wait-log:\[TS\] Stopped, error=0
+expect-no-log:Guru Meditation

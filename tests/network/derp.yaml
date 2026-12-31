@@ -1,0 +1,25 @@
+# The relay of the test network. The emulated reader reaches this computer at
+# 10.0.2.2; the Tailscale client on this computer uses 127.0.0.1.
+regions:
+  11:
+    regionid: 11
+    regioncode: test
+    regionname: Test relay with the region number that MicroLink is built for
+    nodes:
+      - name: 11a
+        regionid: 11
+        hostname: 10.0.2.2
+        ipv4: 127.0.0.1
+        derpport: 8443
+        stunport: 3478
+  5:
+    regionid: 5
+    regioncode: test5
+    regionname: Second test relay, for the region choice
+    nodes:
+      - name: 5a
+        regionid: 5
+        hostname: 10.0.2.2
+        ipv4: 127.0.0.1
+        derpport: 8444
+        stunport: 3478

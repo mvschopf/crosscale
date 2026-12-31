@@ -1,0 +1,19 @@
+# With Tailscale off, a catalog on the local network opens as in the original
+timeout:240
+ready
+shot:home
+touch:240,634
+wait-screen
+shot:settings
+touch:30,62
+wait-screen
+touch:240,490
+wait-log:Feed detected
+wait-quiet:5
+shot:catalog
+touch:30,62
+wait-log:ESP-ROM
+ready
+shot:after
+expect-no-log:\[TS\]
+expect-no-log:Guru Meditation

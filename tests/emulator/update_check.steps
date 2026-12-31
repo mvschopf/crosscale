@@ -1,0 +1,25 @@
+# Tailscale on, then Settings, System, Check for Updates: ends without an update
+timeout:180
+ready
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+shot:tailscale_on
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+touch:240,145
+wait-screen
+touch:240,437
+wait-quiet:20
+shot:result
+# The update uses the internet only, so it does not start the tunnel
+expect-no-log:\[TS\]
+expect-no-log:Update completed
+expect-no-log:Guru Meditation

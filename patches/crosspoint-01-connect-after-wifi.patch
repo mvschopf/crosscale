@@ -1,0 +1,62 @@
+diff --git a/src/activities/network/WifiSelectionActivity.cpp b/src/activities/network/WifiSelectionActivity.cpp
+index 79fcc88..1508fb6 100644
+--- a/src/activities/network/WifiSelectionActivity.cpp
++++ b/src/activities/network/WifiSelectionActivity.cpp
+@@ -16,6 +16,7 @@
+ #include "activities/util/KeyboardEntryActivity.h"
+ #include "components/UITheme.h"
+ #include "fontIds.h"
++#include "tailscale/TailscaleScreens.h"
+ #include "util/PluginEvents.h"
+ 
+ namespace fui = freeink::ui;
+@@ -27,8 +28,11 @@ constexpr fui::ActionId ACTION_PROMPT = 3;
+ }  // namespace
+ 
+ WifiSelectionActivity::WifiSelectionActivity(GfxRenderer& renderer, MappedInputManager& mappedInput,
+-                                             const bool autoConnect)
+-    : Activity("WifiSelection", renderer, mappedInput), UiAppHost(renderer), allowAutoConnect(autoConnect) {}
++                                             const bool autoConnect, const bool useTailscale)
++    : Activity("WifiSelection", renderer, mappedInput),
++      UiAppHost(renderer),
++      allowAutoConnect(autoConnect),
++      allowTailscale(useTailscale) {}
+ 
+ void WifiSelectionActivity::onRowEvent(const fui::ActionEvent& event, void* user) {
+   auto* self = static_cast<WifiSelectionActivity*>(user);
+@@ -1102,6 +1106,11 @@ void WifiSelectionActivity::renderConnectionFailed(const Rect* screen, const The
+ }
+ 
+ void WifiSelectionActivity::onComplete(const bool connected) {
++  // allowAutoConnect is false when the user is only managing saved networks.
++  if (connected && allowAutoConnect && allowTailscale &&
++      tailscale::openConnectScreen(*this, renderer, mappedInput, [this](const ActivityResult&) { onComplete(true); })) {
++    return;
++  }
+   ActivityResult result;
+   result.isCancelled = !connected;
+   if (connected) {
+diff --git a/src/activities/network/WifiSelectionActivity.h b/src/activities/network/WifiSelectionActivity.h
+index fd24e90..8a88c5e 100644
+--- a/src/activities/network/WifiSelectionActivity.h
++++ b/src/activities/network/WifiSelectionActivity.h
+@@ -85,6 +85,9 @@ class WifiSelectionActivity final : public Activity, private UiAppHost {
+   // Whether to attempt auto-connect on entry
+   const bool allowAutoConnect;
+ 
++  // False for a function that only uses the internet.
++  const bool allowTailscale;
++
+   // Whether we are attempting to auto-connect or auto-scan saved networks.
+   bool autoConnecting = false;
+ 
+@@ -141,7 +144,8 @@ class WifiSelectionActivity final : public Activity, private UiAppHost {
+   void onComplete(bool connected);
+ 
+  public:
+-  explicit WifiSelectionActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool autoConnect = true);
++  explicit WifiSelectionActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool autoConnect = true,
++                                 bool useTailscale = true);
+   void onEnter() override;
+   void onExit() override;
+   void loop() override;

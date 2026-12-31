@@ -1,0 +1,53 @@
+diff --git a/components/microlink/src/microlink.c b/components/microlink/src/microlink.c
+index 3dce3a1..d3854ce 100644
+--- a/components/microlink/src/microlink.c
++++ b/components/microlink/src/microlink.c
+@@ -16,6 +16,7 @@
+ #include "esp_wifi.h"
+ #include "esp_netif.h"
+ #include "esp_heap_caps.h"
++#include "freertos/idf_additions.h"
+ #include "nvs_flash.h"
+ #include "nvs.h"
+ #include "cJSON.h"
+@@ -201,6 +202,16 @@ static portMUX_TYPE s_orphan_mux = portMUX_INITIALIZER_UNLOCKED;
+  * NVS cache is process-wide and is closed when the last one goes. */
+ static int s_live_contexts;
+ 
++/* Tasks whose stack is in PSRAM, to leave internal RAM to the application. A
++ * task that writes flash cannot be one of them, because PSRAM is unreachable
++ * during the write: wg_mgr saves peers in NVS, so its stack stays internal, and
++ * coord confirms an update when CONFIG_ML_OTA_ROLLBACK is set. */
++#if defined(CONFIG_SPIRAM) && !defined(CONFIG_ML_OTA_ROLLBACK)
++#define ML_TASKS_PSRAM_STACK (ML_TASK_BIT_NET_IO | ML_TASK_BIT_DERP_TX | ML_TASK_BIT_COORD)
++#else
++#define ML_TASKS_PSRAM_STACK 0
++#endif
++
+ uint32_t ml_tasks_alive(const microlink_t *ml) {
+     if (!ml) return 0;
+     return __atomic_load_n(&ml->tasks_alive, __ATOMIC_ACQUIRE);
+@@ -220,6 +231,7 @@ void ml_task_exit(microlink_t *ml, uint32_t task_bit) {
+         /* From here on ml may be freed by another task at any moment. */
+         __atomic_fetch_and(&ml->tasks_alive, ~task_bit, __ATOMIC_RELEASE);
+     }
++    if (task_bit & ML_TASKS_PSRAM_STACK) vTaskDeleteWithCaps(NULL);
+     vTaskDelete(NULL);
+     for (;;) { vTaskDelay(portMAX_DELAY); }  /* not reached */
+ }
+@@ -747,8 +759,13 @@ skip_bsd_socket:
+ 
+     for (size_t i = 0; i < sizeof(tasks) / sizeof(tasks[0]); i++) {
+         __atomic_fetch_or(&ml->tasks_alive, tasks[i].bit, __ATOMIC_RELEASE);
+-        if (xTaskCreatePinnedToCore(tasks[i].fn, tasks[i].name, tasks[i].stack, ml,
+-                                    tasks[i].prio, handles[i], tasks[i].core) != pdPASS) {
++        BaseType_t created = (tasks[i].bit & ML_TASKS_PSRAM_STACK)
++            ? xTaskCreatePinnedToCoreWithCaps(tasks[i].fn, tasks[i].name, tasks[i].stack, ml,
++                                              tasks[i].prio, handles[i], tasks[i].core,
++                                              MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
++            : xTaskCreatePinnedToCore(tasks[i].fn, tasks[i].name, tasks[i].stack, ml,
++                                      tasks[i].prio, handles[i], tasks[i].core);
++        if (created != pdPASS) {
+             __atomic_fetch_and(&ml->tasks_alive, ~tasks[i].bit, __ATOMIC_RELEASE);
+             *handles[i] = NULL;
+             ESP_LOGE(TAG, "Failed to create %s task (free internal=%u psram=%u); rolling back",

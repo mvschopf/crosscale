@@ -1,0 +1,20 @@
+diff --git a/src/main.cpp b/src/main.cpp
+index 8ce1210..8e42ebf 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -60,6 +60,7 @@
+ #include "network/CrossPointWebServer.h"
+ #include "platform/UsbSerialJtagHandoff.h"
+ #include "sync/SyncEngine.h"
++#include "tailscale/TailscaleScreens.h"
+ #include "util/ButtonNavigator.h"
+ #include "util/PluginEvents.h"
+ #include "util/ScreenshotUtil.h"
+@@ -464,6 +465,7 @@ static bool joinWifiForSleep(const bool showPopup) {
+   // Modem sleep can stall requests for seconds; the radio is torn down right after this work.
+   WiFi.setSleep(false);
+   trustedtime::startSync();  // snap the clock floor while the network is up
++  tailscale::connectBeforeSleep();
+   sleepJoinFailed = false;
+   return true;
+ }

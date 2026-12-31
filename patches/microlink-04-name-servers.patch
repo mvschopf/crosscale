@@ -1,0 +1,132 @@
+diff --git a/components/microlink/include/microlink.h b/components/microlink/include/microlink.h
+index 5bd1d88..a8af4ef 100644
+--- a/components/microlink/include/microlink.h
++++ b/components/microlink/include/microlink.h
+@@ -322,6 +322,24 @@ const char *microlink_imei_device_name(void);
+  */
+ uint32_t microlink_resolve(const microlink_t *ml, const char *hostname);
+ 
++/* A resolver from the tailnet's DNS settings: for one domain ("split DNS"), or
++ * for every name ("override DNS servers"). MicroLink does not resolve such
++ * names; the application can. */
++#define MICROLINK_MAX_DNS_ROUTES 8
++typedef struct {
++    char suffix[64];            /* "example.com" with its subdomains; "" is every name */
++    uint32_t resolver;          /* IPv4 address in host byte order */
++} microlink_dns_route_t;
++
++/**
++ * @brief Copy the DNS routes last sent by the control plane
++ * @param out Array with space for MICROLINK_MAX_DNS_ROUTES routes
++ * @return Number of routes copied
++ *
++ * Domains without a plain IPv4 resolver are left out. Safe from any task.
++ */
++int microlink_get_dns_routes(const microlink_t *ml, microlink_dns_route_t *out);
++
+ /* ============================================================================
+  * UDP Socket API
+  *
+diff --git a/components/microlink/include/microlink_internal.h b/components/microlink/include/microlink_internal.h
+index c37a1aa..8561967 100644
+--- a/components/microlink/include/microlink_internal.h
++++ b/components/microlink/include/microlink_internal.h
+@@ -601,6 +601,10 @@ struct microlink_s {
+     /* DERP map (parsed from MapResponse, owned by coord task) */
+     ml_derp_region_t derp_regions[ML_MAX_DERP_REGIONS];
+     uint8_t derp_region_count;
++
++    /* DNS routes from the MapResponse */
++    microlink_dns_route_t dns_routes[MICROLINK_MAX_DNS_ROUTES];
++    int dns_route_count;
+     uint16_t derp_home_region;      /* Our PreferredDERP region */
+ 
+     /* Key expiry (parsed from MapResponse self-node) */
+diff --git a/components/microlink/src/ml_coord.c b/components/microlink/src/ml_coord.c
+index 5d17aa3..8a07d48 100644
+--- a/components/microlink/src/ml_coord.c
++++ b/components/microlink/src/ml_coord.c
+@@ -2036,6 +2036,59 @@ static void parse_derp_map_from_map(microlink_t *ml, cJSON *map_json) {
+     ESP_LOGI(TAG, "DERPMap: parsed %d regions", ml->derp_region_count);
+ }
+ 
++static portMUX_TYPE s_dns_mux = portMUX_INITIALIZER_UNLOCKED;
++
++/* The first resolver that is a plain IPv4 address, or 0. */
++static uint32_t first_ipv4_resolver(const cJSON *resolvers) {
++    const cJSON *resolver;
++    cJSON_ArrayForEach(resolver, resolvers) {
++        const cJSON *addr = cJSON_GetObjectItem(resolver, "Addr");
++        ip4_addr_t ip;
++        if (cJSON_IsString(addr) && ip4addr_aton(addr->valuestring, &ip)) return ntohl(ip.addr);
++    }
++    return 0;
++}
++
++/* Takes DNSConfig.Resolvers and .Routes from a MapResponse. No DNSConfig means unchanged. */
++static void parse_dns_routes_from_map(microlink_t *ml, cJSON *map_json) {
++    const cJSON *dns = cJSON_GetObjectItem(map_json, "DNSConfig");
++    if (!cJSON_IsObject(dns)) return;
++
++    microlink_dns_route_t *routes = ml_psram_calloc(MICROLINK_MAX_DNS_ROUTES, sizeof(*routes));
++    if (!routes) return;
++    int count = 0;
++    routes[0].resolver = first_ipv4_resolver(cJSON_GetObjectItem(dns, "Resolvers"));
++    if (routes[0].resolver != 0) count++;
++    const cJSON *route;
++    cJSON_ArrayForEach(route, cJSON_GetObjectItem(dns, "Routes")) {
++        uint32_t resolver = first_ipv4_resolver(route);
++        size_t len = strlen(route->string);
++        if (len > 0 && route->string[len - 1] == '.') len--;
++        if (resolver == 0 || len == 0 || len >= sizeof(routes->suffix)) continue;
++        if (count == MICROLINK_MAX_DNS_ROUTES) {
++            ESP_LOGW(TAG, "Too many DNS routes; some are ignored");
++            break;
++        }
++        memcpy(routes[count].suffix, route->string, len);
++        routes[count++].resolver = resolver;
++    }
++
++    portENTER_CRITICAL(&s_dns_mux);
++    memcpy(ml->dns_routes, routes, sizeof(ml->dns_routes));
++    ml->dns_route_count = count;
++    portEXIT_CRITICAL(&s_dns_mux);
++    free(routes);
++}
++
++int microlink_get_dns_routes(const microlink_t *ml, microlink_dns_route_t *out) {
++    if (!ml || !out) return 0;
++    portENTER_CRITICAL(&s_dns_mux);
++    int count = ml->dns_route_count;
++    memcpy(out, ml->dns_routes, sizeof(ml->dns_routes));
++    portEXIT_CRITICAL(&s_dns_mux);
++    return count;
++}
++
+ /* MapResponse bodies are a 4-byte length (little-endian; big-endian also
+  * accepted) followed by JSON. Never detect the JSON by looking for '{':
+  * the length's low byte is itself '{' (0x7B) whenever length % 256 == 123,
+@@ -2356,6 +2409,7 @@ static int do_fetch_peers(microlink_t *ml, ml_noise_state_t *noise) {
+ 
+     /* Extract DERPMap if present — parse all regions and nodes */
+     parse_derp_map_from_map(ml, map_json);
++    parse_dns_routes_from_map(ml, map_json);
+ 
+     cJSON_Delete(map_json);
+     free(resp_buf);
+@@ -2540,6 +2594,7 @@ static void lp_handle_message(microlink_t *ml, const char *json, size_t len) {
+     if (ml->config.streaming_map_fetch) {
+         parse_derp_map_from_map(ml, update_json);
+     }
++    parse_dns_routes_from_map(ml, update_json);
+     cJSON_Delete(update_json);
+ }
+ 
+@@ -2850,6 +2905,7 @@ static int do_read_initial_netmap(microlink_t *ml, ml_noise_state_t *noise) {
+     ml_filter_update_from_map(map_json);
+     ml_wg_mgr_wake(ml);
+     parse_derp_map_from_map(ml, map_json);
++    parse_dns_routes_from_map(ml, map_json);
+     cJSON_Delete(map_json);
+ 
+     /* Updates that arrived complete behind the netmap apply on top of it. */

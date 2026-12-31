@@ -1,0 +1,27 @@
+# The network stops answering while the reader authenticates
+timeout:240
+ready
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+touch:240,386
+wait-log:ml_stun: DNS
+hmp:set_link esp32_wifi.0 off
+wait:40
+shot:timed-out
+touch:240,600
+wait-log:\[TS\] Stopped, error=6
+expect-no-log:\[TS\] State 2
+wait-quiet:3
+shot:cancelled
+hmp:set_link esp32_wifi.0 on
+touch:240,386
+wait-log:\[TS\] State 2
+wait-quiet:3
+shot:connected
+expect-no-log:Guru Meditation

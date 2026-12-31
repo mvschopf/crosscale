@@ -1,0 +1,30 @@
+# Connects and disconnects 25 times. The [MEM] lines of the log show the memory
+timeout:240
+ready
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+touch:240,386
+wait-log:\[TS\] State 2
+wait-quiet:3
+touch:240,386
+wait-log:\[TS\] Stopped, error=0
+wait:130
+heap:before
+repeat:25
+touch:240,386
+wait-log:\[TS\] State 2
+wait-quiet:2
+touch:240,386
+wait-log:\[TS\] Stopped, error=0
+wait-quiet:2
+end
+# Closed TCP connections keep their memory for two minutes
+wait:130
+heap:after
+expect-no-log:Guru Meditation

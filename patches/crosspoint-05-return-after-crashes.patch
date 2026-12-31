@@ -1,0 +1,19 @@
+diff --git a/src/main.cpp b/src/main.cpp
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -55,6 +55,7 @@
+ #include "activities/Activity.h"
+ #include "activities/ActivityManager.h"
+ #include "activities/settings/SdFirmwareUpdateActivity.h"
++#include "boot_guard/BootGuard.h"
+ #include "components/UITheme.h"
+ #include "fontIds.h"
+ #include "network/CrossPointWebServer.h"
+@@ -1004,6 +1005,7 @@
+ #endif
+ 
+ void loop() {
++  bootguard::loopRunning();
+   static unsigned long maxLoopDuration = 0;
+   const unsigned long loopStartTime = millis();
+   static unsigned long lastMemPrint = 0;
