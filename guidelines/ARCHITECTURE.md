@@ -9,10 +9,11 @@
 | Settings and key | `TailscaleSettings`, `RelayRegion`, `AuthKey` | Saved flags and relay region, the list of regions, reading, checking and erasing the key file. Know nothing about networks. |
 | Boot guard | `module/boot_guard` | Returns to the previous firmware after three crashes while starting. Knows nothing about Tailscale. |
 | Updates | `module/updates` | `Release` knows the names and the order of versions. `VerifiedFetch` downloads over HTTPS and checks the server. CrossPoint's own update function does the rest. |
+| Branding | `module/branding` | The logo and the name. `scripts/make_logo.py` generates `Logo.h` from `crosscale-icon.svg`. No behavior. |
 | MicroLink adapter | `MicrolinkAdapter`, `PeerProbe`, `LinkState` | Starts, watches and stops MicroLink. `PeerProbe` tells when the peers can be reached. |
 | Names | `NameResolver`, `NameRoutes`, `DnsMessage` | Look up names at the tailnet's DNS servers. Get the list of servers from the adapter. With it, the only code that includes `microlink.h`. |
 
-All but the screens, the boot guard and the updates are in `module/tailscale_link/src` and run in host tests.
+All but the screens, the boot guard, the updates and the branding are in `module/tailscale_link/src` and run in host tests.
 
 Dependencies go one way: screen → controller → settings and adapter → MicroLink. The screen never
 uses MicroLink directly.
@@ -86,7 +87,7 @@ memory that survives a restart but not a power cut, so a user who switches off s
 `scripts/fetch.sh` downloads the originals at the versions in `versions.env` and applies `patches/`. CrossPoint loads an
 optional `platformio.local.ini`, which we use to add the `x4pro-tailscale` environment. It extends
 CrossPoint's X4 Pro release environment. `scripts/build.sh` copies `module/tailscale_ui` to CrossPoint's
-`src/tailscale`, `module/boot_guard` to `src/boot_guard` and `module/updates` to `src/updates`, because they use CrossPoint's internal headers; edit only the files in `module/`.
+`src/tailscale`, `module/boot_guard` to `src/boot_guard` `module/updates` to `src/updates` and `module/branding` to `src/branding`, because they use CrossPoint's internal headers; edit only the files in `module/`.
 It also writes `CrosscaleVersion.h` there from `PROJECT_VERSION` in `versions.env`.
 MicroLink normally gets its options
 from ESP-IDF's menuconfig, which this prebuilt core does not offer;
@@ -162,6 +163,10 @@ from ESP-IDF's menuconfig, which this prebuilt core does not offer;
     - TLS uses external memory, as in decision 9. With internal memory only, 15 KB were left in the emulator instead of 56.
     - The other application area is erased while the download arrives, not before. If GitHub cannot be reached, nothing is lost.
     - After an update, the area that the boot guard returns to holds the Crosscale version that made the update, not the official firmware.
+23. **Crosscale shows its own version, but still presents itself to other software as CrossPoint 2.1.0** (since 0.6.0). The start screen,
+    Settings, About, the crash report and the web page show the Crosscale version. The `version` field of `/api/status`, the User-Agent of
+    requests and the version given to plugins stay CrossPoint's, because servers, apps and plugins use them to decide what the reader
+    can do. The field `crosscaleVersion` in `/api/status` is new. About and the web page name both versions, and credit CrossPoint.
 
 ## Limits
 

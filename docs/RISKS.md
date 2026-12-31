@@ -1,12 +1,12 @@
 # Known risks and limitations
 
-State of 0.5.0, which was not tried on a reader yet. 0.4.0 runs on one, but nothing here was measured on it.
+State of 0.6.0. Neither it nor 0.5.0 was tried on a reader yet. 0.4.0 runs on one, but nothing here was measured on it.
 
 ## The reader itself
 
 | Risk | Situation | What to do |
 | --- | --- | --- |
-| The reader does not start after an update | Small. 0.5.0 is new. 0.4.0 and earlier versions started on one real X4 Pro, but other units may differ. After three crashes the reader returns to the previous firmware by itself. Some failures escape this, and with locked USB they leave no known way out | Follow [INSTALL_AND_RECOVERY.md](INSTALL_AND_RECOVERY.md), with the official firmware installed first. The safest choice for a locked reader is to wait until someone has tried this version on an unlocked one |
+| The reader does not start after an update | Small. 0.5.0 and 0.6.0 are new. 0.4.0 and earlier versions started on one real X4 Pro, but other units may differ. After three crashes the reader returns to the previous firmware by itself. Some failures escape this, and with locked USB they leave no known way out | Follow [INSTALL_AND_RECOVERY.md](INSTALL_AND_RECOVERY.md), with the official firmware installed first. The safest choice for a locked reader is to wait until someone has tried this version on an unlocked one |
 | Damage to the bootloader or partition table | The installation does not write there, and both are identical to the original's | Never use `erase_flash` or the `firmware.factory.bin` of a build |
 | An update from GitHub is bad | "Check for Updates" replaces the firmware in the other area. The one that made the update stays, and the reader returns to it after three crashes. The official firmware is no longer stored in the reader | Keep the official `.bin` on the SD card: recovery mode installs it |
 | An update stops halfway | The running firmware goes on working, but the other area is incomplete until an update succeeds. Until then there is nothing to return to | Repeat the update soon, on a good Wi-Fi |

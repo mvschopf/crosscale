@@ -23,6 +23,8 @@ install_integration() {
   cp -a "$ROOT/module/boot_guard" "$CROSSPOINT/src/boot_guard"
   rm -rf "$CROSSPOINT/src/updates"
   cp -a "$ROOT/module/updates" "$CROSSPOINT/src/updates"
+  rm -rf "$CROSSPOINT/src/branding"
+  cp -a "$ROOT/module/branding" "$CROSSPOINT/src/branding"
   printf '#pragma once\n#define CROSSCALE_VERSION "%s"\n' "${CROSSCALE_VERSION:-$PROJECT_VERSION}" \
     >"$CROSSPOINT/src/updates/CrosscaleVersion.h"
 }

@@ -8,11 +8,12 @@ on the Xteink X4 Pro (ESP32-S3), based on [MicroLink](https://github.com/CamM232
 Goal: connect, disconnect, show the state and the IP address, and let CrossPoint's existing network
 features reach the owner's tailnet. Nothing else is in scope unless the owner asks for it.
 
-**Status: stage 2 (0.5.0).** In the emulator it connects to a compatible test server, syncs reading progress with a CrossPoint
+**Status: stage 2 (0.6.0).** In the emulator it connects to a compatible test server, syncs reading progress with a CrossPoint
 Sync server, opens a BookOrbit catalog and downloads its books. Earlier versions ran on one real reader: CrossPoint Sync (0.2.2) and
 BookOrbit's lists (0.2.3) worked there. 0.3.0 corrected book downloads, and its owner reported that it works. The owner
 then reported that 0.4.0 works too, and that syncing and downloading a book also work away
-from home, through a phone's hotspot. 0.5.0, which finds new versions of Crosscale by itself, was not tried on a reader yet.
+from home, through a phone's hotspot. 0.5.0, which finds new versions of Crosscale by itself, and
+0.6.0, which has its own logo and shows its own version, were not tried on a reader yet.
 [guidelines/VERSIONS.md](guidelines/VERSIONS.md) records what was built and tested.
 
 This is an independent project. It is not affiliated with Tailscale Inc., Xteink, CrossPoint or MicroLink.
@@ -60,6 +61,7 @@ out if the reader does not start.
 
 ```
 README.md
+CHANGELOG.md              what changed in each version, for users
 versions.env              exact upstream versions, read by the scripts
 guidelines/               how the project works
 install-instructions.txt  short installation guide, also delivered beside the zip
@@ -70,6 +72,7 @@ module/tailscale_link/    connection control, settings, key, and the MicroLink a
 module/tailscale_ui/      the screens
 module/boot_guard/        return to the previous firmware after repeated crashes
 module/updates/           release names and versions, verified download of updates
+module/branding/          the logo and the name shown on the screens
 integration/              build settings added to the downloaded originals
 patches/                  changes to CrossPoint and MicroLink, one file per purpose
 tests/host/               tests that run on a computer

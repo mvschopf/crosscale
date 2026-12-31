@@ -1,7 +1,7 @@
 CROSSCALE
 Tailscale for CrossPoint on the Xteink X4 Pro
 Technical overview for developers
-Version 0.5.0, 2026-12-31. Do not use older versions.
+Version 0.6.0, 2026-12-31. Do not use older versions.
 
 
 1. WHAT IT IS
@@ -10,16 +10,17 @@ Crosscale is a minimal Tailscale client inside CrossPoint 2.1.0 for the Xteink X
 It connects, disconnects, shows the state and the IP address, and lets CrossPoint's network features reach the
 owner's tailnet. Nothing else is in scope.
 
-0.5.0 is tested in an emulator only, against a private Headscale server. 0.4.0 also runs on
+0.6.0 is tested in an emulator only, against a private Headscale server. 0.4.0 also runs on
 one real reader, with Tailscale's own servers, as its owner reported.
 
 Files delivered (this one and the instructions are also in the zip):
   crosscale.zip                          source, patches, scripts, tests, documentation
-  crosscale-0.5.0-x4pro.bin              firmware, X4 Pro only
+  crosscale-0.6.0-x4pro.bin              firmware, X4 Pro only
   install-instructions.txt                     how to install, connect and go back
 
 In the zip, start with README.md and then guidelines/ (ARCHITECTURE, SECURITY, AI_DEVELOPMENT_RULES, VERSIONS).
 docs/ has installation, recovery and known risks. reports/ has the changes and tests of each version since 0.2.2.
+CHANGELOG.md has the changes for users, from 0.6.0 on.
 The exact upstream commits are in versions.env.
 
 
@@ -58,14 +59,16 @@ The zip contains only our code and patches. scripts/fetch.sh downloads the origi
     NameRoutes, DnsMessage
   module/boot_guard        Returns to the previous firmware after three crashes in a row while starting.
   module/updates           Release names and versions, and a download that verifies the server.
+  module/branding          The logo and the name shown on the screens.
 
-Six small patches change CrossPoint, and four change MicroLink.
+Seven small patches change CrossPoint, and four change MicroLink.
   01  opens the connection screen after Wi-Fi joins
   02  adds the Tailscale row to Settings > Connectivity
   03  connects before CrossPoint's network work on the way to sleep
   04  adds the texts in English and Brazilian Portuguese
   05  tells the boot guard that the reader works
   06  makes "Check for Updates" look for Crosscale releases
+  07  shows the Crosscale logo, name and version. Other software still sees CrossPoint 2.1.0
   microlink-01  wipes the auth key and one handshake value from MicroLink's buffers
   microlink-02  lets the program choose the relay region
   microlink-03  puts three of MicroLink's four task stacks in external memory
@@ -96,7 +99,7 @@ Linux, Python 3.10 or newer, git, a C++20 compiler and cppcheck. The emulator co
 Node.js 22.13 or newer, OpenSSL and root.
 
   scripts/fetch.sh            download the originals and apply the patches
-  scripts/verify.sh           line limit, formatting, static analysis, secrets, host tests, X4 Pro build
+  scripts/verify.sh           line limit, formatting, static analysis, secrets, changelog, host tests, X4 Pro build
   scripts/setup_emulator.sh   once: compile the emulator
   scripts/emulate.sh          start the build in the emulator
 
@@ -109,13 +112,14 @@ test server. Never install that build on a reader.
 
 Compiled: the release build passes every check in scripts/verify.sh. Our code has no warnings; MicroLink has one.
 
-  Firmware size                    5,686,688 bytes (original: 5,360,752)
+  Firmware size                    5,686,976 bytes (original: 5,360,752)
   Program space used               86.7% (original: 81.7%)
   Free internal memory, home       about 163 KB (original: about 171 KB)
   Free internal memory, connected  about 65 to 75 KB, about 62 KB at the lowest (a real reader has less)
 
 Tested in the emulator, release build:
-  - Tailscale off: the home, settings and local catalog screens match the original
+  - Tailscale off: the home, settings and local catalog screens match the original (compared in earlier versions; since 0.6.0 the
+    logo, the name and the version differ on purpose)
   - missing key and invalid key
   - installation from the SD card, return to the original, and recovery mode
   - firmwares damaged on purpose: return after a crash or a freeze while starting
@@ -144,7 +148,7 @@ Tested on a real X4 Pro by the owner:
     a phone's hotspot, syncing and downloading a book both worked.
 
 Not tested:
-  - 0.5.0 on a real reader, and "Check for Updates" against GitHub itself
+  - 0.5.0 and 0.6.0 on a real reader, and "Check for Updates" against GitHub itself
   - Tailscale's own relays in regions other than Sao Paulo
   - KOReader's own sync server, and file transfer through the tunnel
   - a real Bluetooth remote, battery use, more than 10 minutes connected in a row

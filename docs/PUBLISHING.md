@@ -10,11 +10,13 @@ published there as the latest release is offered to every reader, so publish a v
 
 ## Each release
 
-1. Send the source of that version to the repository first. The license of the firmware (GPLv3) asks for the complete source.
+1. Send the source of that version to the repository first. The first line of the newest changelog entry serves as the commit's title,
+   and the rest as its text. The license of the firmware (GPLv3) asks for the complete source.
 2. On the repository's page, open **Releases**, then **Draft a new release**.
 3. In the tag field, type only the version, such as `0.5.0`, and choose to create that tag. Use the same text as the title.
-4. Attach the `.bin` as it was delivered, **without renaming it**. Wait until the upload ends.
-5. Leave "Set as a pre-release" off and "Set as the latest release" on. Then publish.
+4. Paste the newest entry of [CHANGELOG.md](../CHANGELOG.md) as the description, without its heading.
+5. Attach the `.bin` as it was delivered, **without renaming it**. Wait until the upload ends.
+6. Leave "Set as a pre-release" off and "Set as the latest release" on. Then publish.
 
 ## Names
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The single verification command: line limit, formatting, static analysis, host
-# tests, secrets, and the X4 Pro build. Run scripts/fetch.sh first.
+# tests, secrets, changelog, and the X4 Pro build. Run scripts/fetch.sh first.
 . "$(dirname "$0")/common.sh"
 MAX_LINES=500
 [ -x "$VENV/bin/clang-format" ] || fail "run scripts/fetch.sh first"
@@ -27,6 +27,12 @@ step "Secrets"
 if grep -rnE '[th]skey-[a-z]+-[A-Za-z0-9]{8,}' --exclude-dir=build --exclude-dir=dist .; then
   fail "something that looks like an auth key is in the project"
 fi
+
+step "Changelog"
+# The newest entry must be this version, with a one-line summary right after the heading.
+newest=$(grep -m1 -A2 '^## ' CHANGELOG.md)
+[[ $newest =~ ^"## $PROJECT_VERSION - "[0-9]{4}-[0-9]{2}-[0-9]{2}$'\n\n'[A-Z] ]] ||
+  fail "CHANGELOG.md does not start with an entry and a summary line for $PROJECT_VERSION"
 
 step "Originals changed only by our patches"
 for name in crosspoint microlink; do

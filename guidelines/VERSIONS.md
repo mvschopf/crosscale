@@ -20,8 +20,15 @@ Tailscale 1.104.7 with its relay `derper`, and CrossPoint Sync 0.5.1
 
 ## Last working firmware
 
-0.4.0, on the owner's X4 Pro (reported on 2026-12-31). 0.5.0 has not been tried on a reader yet. Before updating, return to the official CrossPoint 2.1.0, as described in
+0.4.0, on the owner's X4 Pro (reported on 2026-12-31). 0.5.0 and 0.6.0 have not been tried on a reader yet. Before updating, return to the official CrossPoint 2.1.0, as described in
 [INSTALL_AND_RECOVERY.md](../docs/INSTALL_AND_RECOVERY.md).
+
+## Logo and version of its own: 0.6.0 (2026-12-31)
+
+The screens show the Crosscale logo, name and version. Upstream versions did not change; there is one new CrossPoint patch. From this
+version on, [CHANGELOG.md](../CHANGELOG.md) lists the changes for users.
+
+- [Changes and tests](../reports/0.6.0.md)
 
 ## Updates from GitHub: 0.5.0 (2026-12-31)
 

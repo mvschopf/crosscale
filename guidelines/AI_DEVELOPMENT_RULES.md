@@ -29,7 +29,7 @@ because the owner is not a programmer.
 
 ## Validation
 
-`scripts/verify.sh` is the single check command: line limit, formatting, static analysis, secrets, originals
+`scripts/verify.sh` is the single check command: line limit, formatting, static analysis, secrets, changelog, originals
 changed only by `patches/`, host tests and the X4 Pro build. Then `scripts/emulate.sh` starts the result in the emulator. As
 features appear, extend the emulator run to the settings, connecting, disconnecting and failures.
 
@@ -41,6 +41,10 @@ versions in [VERSIONS.md](VERSIONS.md) and `versions.env`, and keep the last ver
 
 ## Reporting and delivery
 
+- Every version has an entry in [CHANGELOG.md](../CHANGELOG.md), at the top, in English and in words that a user understands:
+  the heading `## <version> - <YYYY-MM-DD>`, an empty line, **one line that sums it up**, and then a short list. Only what
+  was delivered goes there. The entry becomes the text of the GitHub release, and its first line can become the title of a commit.
+  `scripts/verify.sh` fails without it.
 - State separately what was compiled, tested in the emulator, tested by the owner on the device, and not tested.
 - Never say that something works if it was not tested. Report failed or skipped checks.
 - Deliver the `.zip` with the same directory structure, without `build/`, downloads, keys, logs or temporary files.

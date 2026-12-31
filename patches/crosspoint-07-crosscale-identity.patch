@@ -1,0 +1,309 @@
+diff --git a/lib/hal/HalSystem.cpp b/lib/hal/HalSystem.cpp
+index 02e7b1d..e205e83 100644
+--- a/lib/hal/HalSystem.cpp
++++ b/lib/hal/HalSystem.cpp
+@@ -8,6 +8,7 @@
+ #include <esp_mac.h>
+ #endif
+ 
++#include "../../src/updates/CrosscaleVersion.h"
+ #include "Arduino.h"
+ #include "HalStorage.h"
+ #include "Logging.h"
+@@ -185,7 +186,7 @@ std::string getPanicInfo(bool full) {
+   } else {
+     std::string info;
+ 
+-    info += "CrossPoint version: " CROSSPOINT_VERSION;
++    info += "Crosscale version: " CROSSCALE_VERSION "\nCrossPoint version: " CROSSPOINT_VERSION;
+     // A lockup or hardware watchdog resets without running any panic hook, so
+     // the reason and stack come back empty; the reset cause is then the only
+     // way to tell those apart from a true panic.
+diff --git a/src/activities/boot_sleep/BootActivity.cpp b/src/activities/boot_sleep/BootActivity.cpp
+index 9e59ed5..cdac79b 100644
+--- a/src/activities/boot_sleep/BootActivity.cpp
++++ b/src/activities/boot_sleep/BootActivity.cpp
+@@ -3,8 +3,9 @@
+ #include <GfxRenderer.h>
+ #include <I18n.h>
+ 
++#include "branding/Logo.h"
+ #include "fontIds.h"
+-#include "images/Logo120.h"
++#include "updates/CrosscaleVersion.h"
+ 
+ void BootActivity::onEnter() {
+   Activity::onEnter();
+@@ -13,9 +14,10 @@ void BootActivity::onEnter() {
+   const auto pageHeight = renderer.getScreenHeight();
+ 
+   renderer.clearScreen();
+-  renderer.drawImage(Logo120, (pageWidth - 120) / 2, (pageHeight - 120) / 2, 120, 120);
+-  renderer.drawCenteredText(UI_10_FONT_ID, pageHeight / 2 + 70, tr(STR_CROSSPOINT), true, EpdFontFamily::BOLD);
++  renderer.drawImage(branding::LOGO, (pageWidth - branding::LOGO_SIZE) / 2, (pageHeight - branding::LOGO_SIZE) / 2,
++                     branding::LOGO_SIZE, branding::LOGO_SIZE);
++  renderer.drawCenteredText(UI_10_FONT_ID, pageHeight / 2 + 70, branding::NAME, true, EpdFontFamily::BOLD);
+   renderer.drawCenteredText(SMALL_FONT_ID, pageHeight / 2 + 95, tr(STR_BOOTING));
+-  renderer.drawCenteredText(SMALL_FONT_ID, pageHeight - 30, CROSSPOINT_VERSION);
++  renderer.drawCenteredText(SMALL_FONT_ID, pageHeight - 30, CROSSCALE_VERSION);
+   renderer.displayBuffer();
+ }
+diff --git a/src/activities/boot_sleep/SleepActivity.cpp b/src/activities/boot_sleep/SleepActivity.cpp
+index 7d974c2..dbce028 100644
+--- a/src/activities/boot_sleep/SleepActivity.cpp
++++ b/src/activities/boot_sleep/SleepActivity.cpp
+@@ -27,9 +27,9 @@
+ #include "CrossPointSettings.h"
+ #include "CrossPointState.h"
+ #include "activities/reader/ReaderUtils.h"
++#include "branding/Logo.h"
+ #include "components/UITheme.h"
+ #include "fontIds.h"
+-#include "images/Logo120.h"
+ #include "images/MoonIcon.h"
+ 
+ namespace {
+@@ -888,8 +888,9 @@ void SleepActivity::renderDefaultSleepScreen() const {
+   const auto pageHeight = renderer.getScreenHeight();
+ 
+   renderer.clearScreen();
+-  renderer.drawImage(Logo120, (pageWidth - 120) / 2, (pageHeight - 120) / 2, 120, 120);
+-  renderer.drawCenteredText(UI_10_FONT_ID, pageHeight / 2 + 70, tr(STR_CROSSPOINT), true, EpdFontFamily::BOLD);
++  renderer.drawImage(branding::LOGO, (pageWidth - branding::LOGO_SIZE) / 2, (pageHeight - branding::LOGO_SIZE) / 2,
++                     branding::LOGO_SIZE, branding::LOGO_SIZE);
++  renderer.drawCenteredText(UI_10_FONT_ID, pageHeight / 2 + 70, branding::NAME, true, EpdFontFamily::BOLD);
+   renderer.drawCenteredText(SMALL_FONT_ID, pageHeight / 2 + 95, tr(STR_SLEEPING));
+ 
+   // Make sleep screen dark unless light is selected in settings
+diff --git a/src/activities/settings/AboutActivity.cpp b/src/activities/settings/AboutActivity.cpp
+index b03c40e..cd74c8d 100644
+--- a/src/activities/settings/AboutActivity.cpp
++++ b/src/activities/settings/AboutActivity.cpp
+@@ -15,6 +15,7 @@
+ #include "MappedInputManager.h"
+ #include "activities/RenderLock.h"
+ #include "components/UITheme.h"
++#include "updates/CrosscaleVersion.h"
+ 
+ namespace fui = freeink::ui;
+ 
+@@ -22,6 +23,7 @@ namespace {
+ enum MenuItem {
+   ITEM_DEVICE = 0,
+   ITEM_FIRMWARE,
++  ITEM_BASE,
+   ITEM_CHIP,
+   ITEM_FLASH,
+   ITEM_SD_SIZE,
+@@ -50,6 +52,7 @@ static_assert(ITEM_ENUM_COUNT == AboutActivity::ITEM_COUNT, "About rows and ITEM
+ const char* const menuNames[AboutActivity::ITEM_COUNT] = {
+     "Device",
+     "Firmware",
++    "Based on",
+     "Chip",
+     "Flash",
+     "SD Size",
+@@ -157,7 +160,8 @@ void AboutActivity::onEnter() {
+     rowValues_[ITEM_UID] = "Error.";
+   }
+ #endif
+-  rowValues_[ITEM_FIRMWARE] = CROSSPOINT_VERSION;
++  rowValues_[ITEM_FIRMWARE] = "Crosscale " CROSSCALE_VERSION;
++  rowValues_[ITEM_BASE] = "CrossPoint " CROSSPOINT_VERSION;
+   snprintf(buf, sizeof(buf), "%s rev %u", ESP.getChipModel(), static_cast<unsigned>(ESP.getChipRevision()));
+   rowValues_[ITEM_CHIP] = buf;
+   snprintf(buf, sizeof(buf), "%u MB", static_cast<unsigned>(ESP.getFlashChipSize() / (1024u * 1024u)));
+diff --git a/src/activities/settings/AboutActivity.h b/src/activities/settings/AboutActivity.h
+index f356d9f..8190193 100644
+--- a/src/activities/settings/AboutActivity.h
++++ b/src/activities/settings/AboutActivity.h
+@@ -13,7 +13,7 @@ class AboutActivity final : public UiListActivity {
+   explicit AboutActivity(GfxRenderer& renderer, MappedInputManager& mappedInput);
+ 
+   // The Picco adds a panel row and the EEGO A4 a UID row.
+-  static constexpr int ITEM_COUNT = 14 + FREEINK_DEVICE_PICCO + FREEINK_DEVICE_EEGO_A4;
++  static constexpr int ITEM_COUNT = 15 + FREEINK_DEVICE_PICCO + FREEINK_DEVICE_EEGO_A4;
+ 
+   void onEnter() override;
+ 
+diff --git a/src/activities/settings/SettingsListActivity.cpp b/src/activities/settings/SettingsListActivity.cpp
+index 3d19220..7cfee26 100644
+--- a/src/activities/settings/SettingsListActivity.cpp
++++ b/src/activities/settings/SettingsListActivity.cpp
+@@ -10,6 +10,7 @@
+ #include "SettingsActivity.h"
+ #include "components/UITheme.h"
+ #include "components/UiAppHelpers.h"
++#include "updates/CrosscaleVersion.h"
+ 
+ namespace fui = freeink::ui;
+ 
+@@ -107,5 +108,5 @@ void SettingsListActivity::drawChrome() {
+   // Version rides in the header's trailing label slot: the footer position
+   // conflicts with button hints on non-touch devices.
+   GUI.drawHeader(renderer, Rect{0, metrics.topPadding, renderer.getScreenWidth(), metrics.headerHeight},
+-                 tr(STR_SETTINGS_TITLE), CROSSPOINT_VERSION);
++                 tr(STR_SETTINGS_TITLE), CROSSCALE_VERSION);
+ }
+diff --git a/src/network/CrossPointWebServer.cpp b/src/network/CrossPointWebServer.cpp
+index 6ac5985..dbbd31b 100644
+--- a/src/network/CrossPointWebServer.cpp
++++ b/src/network/CrossPointWebServer.cpp
+@@ -49,18 +49,19 @@
+ #include "WifiCredentialStore.h"
+ #include "WifiPowerSaveGuard.h"
+ #include "activities/RenderLock.h"
++#include "branding/crosscale_iconSvg.generated.h"
+ #include "html/FilesPageHtml.generated.h"
+ #include "html/FontsPageHtml.generated.h"
+ #include "html/HomePageHtml.generated.h"
+ #include "html/PluginsPageHtml.generated.h"
+ #include "html/RunnerPageHtml.generated.h"
+ #include "html/SettingsPageHtml.generated.h"
+-#include "html/assets/crosspoint_iconSvg.generated.h"
+ #include "html/assets/iconsSvg.generated.h"
+ #include "html/assets/webCss.generated.h"
+ #include "html/js/epub_optimizerJs.generated.h"
+ #include "html/js/jszip_minJs.generated.h"
+ #include "html/js/plugin_hostJs.generated.h"
++#include "updates/CrosscaleVersion.h"
+ #include "util/BookCacheUtils.h"
+ #include "util/DictionaryRegistry.h"
+ #include "util/FirmwareIdentity.h"
+@@ -316,7 +317,7 @@ class CrossPointWebServer::RouteHandler final : public RequestHandler {
+          nullptr},
+         {"/assets/crosspoint-icon.svg", HTTP_GET,
+          [](S& s) {
+-           sendStaticContent(s.server.get(), crosspoint_iconSvg, sizeof(crosspoint_iconSvg), crosspoint_iconSvgETag,
++           sendStaticContent(s.server.get(), crosscale_iconSvg, sizeof(crosscale_iconSvg), crosscale_iconSvgETag,
+                              "image/svg+xml");
+          },
+          nullptr},
+@@ -725,7 +726,8 @@ void CrossPointWebServer::handleStatus() const {
+   const String ipAddr = apMode ? WiFi.softAPIP().toString() : WiFi.localIP().toString();
+ 
+   JsonDocument doc;
+-  doc["version"] = CROSSPOINT_VERSION;
++  doc["version"] = CROSSPOINT_VERSION;  // Programs that use this API depend on it
++  doc["crosscaleVersion"] = CROSSCALE_VERSION;
+   doc["firmwareFamily"] = firmwareidentity::FAMILY;
+   doc["pluginApi"] = firmwareidentity::PLUGIN_API_VERSION;
+   doc["pluginCapabilities"] = firmwareidentity::PLUGIN_CAPABILITIES;
+diff --git a/src/network/html/FilesPage.html b/src/network/html/FilesPage.html
+index 026c3da..c86f54e 100644
+--- a/src/network/html/FilesPage.html
++++ b/src/network/html/FilesPage.html
+@@ -3,7 +3,7 @@
+ <head>
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-  <title>Files - CrossPoint Reader</title>
++  <title>Files - Crosscale</title>
+   <style>
+     .page-header {
+       display: flex;
+@@ -2832,7 +2832,7 @@ async function fetchVersion() {
+     const response = await fetch('/api/status', { signal: controller.signal });
+     if (response.ok) {
+       const data = await response.json();
+-      crosspointVersion = data.version || 'Unknown';
++      crosspointVersion = `${data.crosscaleVersion} (CrossPoint ${data.version})`;
+       DEVICE_EMBEDDED_FONTS = data.embeddedFonts === true;
+       if (data.device === 'X3' || data.device === 'X4') {
+         DETECTED_DEVICE = data.device;
+@@ -3196,7 +3196,7 @@ function exportLogToFile(filename = null, isBatch = false) {
+   }
+   // Extract text from log entries
+   const entries = logContainer.querySelectorAll('.log-entry');
+-  let logText = `CrossPoint Reader ${crosspointVersion} - EPUB Conversion Log\n`;
++  let logText = `Crosscale ${crosspointVersion} - EPUB Conversion Log\n`;
+   logText += `Generated: ${new Date().toLocaleString()}\n`;
+   logText += `${'='.repeat(60)}\n\n`;
+ 
+diff --git a/src/network/html/FontsPage.html b/src/network/html/FontsPage.html
+index 2ac1e0d..0c8aa85 100644
+--- a/src/network/html/FontsPage.html
++++ b/src/network/html/FontsPage.html
+@@ -3,7 +3,7 @@
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>Fonts - CrossPoint Reader</title>
++    <title>Fonts - Crosscale</title>
+     <style>
+       h3 { margin: 0 0 8px 0; }
+       .family-info { flex: 1; }
+diff --git a/src/network/html/HomePage.html b/src/network/html/HomePage.html
+index 7499818..dcffe8f 100644
+--- a/src/network/html/HomePage.html
++++ b/src/network/html/HomePage.html
+@@ -3,7 +3,7 @@
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>CrossPoint Reader</title>
++    <title>Crosscale</title>
+     <style>
+       .label {
+         font-weight: 600;
+@@ -52,7 +52,7 @@
+           throw new Error('Failed to fetch status: ' + response.status + ' ' + response.statusText);
+         }
+         const data = await response.json();
+-        document.getElementById('version').textContent = data.version || 'N/A';
++        document.getElementById('version').textContent = `${data.crosscaleVersion} (CrossPoint ${data.version})`;
+         document.getElementById('serial').textContent = data.serial;
+         document.getElementById('ip-address').textContent = data.ip || 'N/A';
+         document.getElementById('free-heap').textContent = Number.isFinite(data.freeHeap)
+diff --git a/src/network/html/PluginsPage.html b/src/network/html/PluginsPage.html
+index 1a0d320..0f97e59 100644
+--- a/src/network/html/PluginsPage.html
++++ b/src/network/html/PluginsPage.html
+@@ -3,7 +3,7 @@
+ <head>
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-  <title>Plugins - CrossPoint Reader</title>
++  <title>Plugins - Crosscale</title>
+   <link rel="stylesheet" href="/assets/web.css" />
+   <link rel="icon" type="image/svg+xml" href="/assets/crosspoint-icon.svg" />
+ <style>
+diff --git a/src/network/html/SettingsPage.html b/src/network/html/SettingsPage.html
+index b48dddd..2fabbc9 100644
+--- a/src/network/html/SettingsPage.html
++++ b/src/network/html/SettingsPage.html
+@@ -3,7 +3,7 @@
+ <head>
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-  <title>Settings - CrossPoint Reader</title>
++  <title>Settings - Crosscale</title>
+   <style>
+     .save-container {
+       margin: 20px 0;
+diff --git a/src/network/html/shared/Footer.html.inc b/src/network/html/shared/Footer.html.inc
+index 993fa74..2b36a6e 100644
+--- a/src/network/html/shared/Footer.html.inc
++++ b/src/network/html/shared/Footer.html.inc
+@@ -1,7 +1,7 @@
+ <footer class="site-footer">
+   <div class="footer-inner">
+     <div class="footer-main">
+-      <div class="footer-brand"><a class="brand-link" href="/"><img class="brand-logo" src="/assets/crosspoint-icon.svg" alt="" width="28" height="28" />CrossPoint <span class="brand-reader">Reader</span></a><p>E-reader software built in the open. Get it for Xteink X3 and X4, reTerminal Sticky, M5Paper, LilyGo T5, and more.</p></div>
++      <div class="footer-brand"><a class="brand-link" href="/">Based on CrossPoint&nbsp;<span class="brand-reader">Reader</span></a><p>E-reader software built in the open. Get it for Xteink X3 and X4, reTerminal Sticky, M5Paper, LilyGo T5, and more.</p></div>
+       <nav class="footer-project"><span class="footer-label">Project</span><a href="https://crosspointreader.com/" target="_blank" rel="noopener noreferrer">Website</a><a href="https://github.com/crosspoint-reader/crosspoint-reader" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+     </div>
+     <div class="footer-bottom"><span>CrossPoint Reader is open-source under the MIT license.</span><span>Built by the community, for the community.</span></div>
+diff --git a/src/network/html/shared/Header.html.inc b/src/network/html/shared/Header.html.inc
+index c826c7e..671cbb0 100644
+--- a/src/network/html/shared/Header.html.inc
++++ b/src/network/html/shared/Header.html.inc
+@@ -8,7 +8,7 @@
+           alt=""
+           width="32"
+           height="32"
+-        />CrossPoint <span class="brand-reader">Reader</span></a
++        />Crosscale</a
+       >
+     </h1>
+     <nav class="nav-links desktop-nav">

@@ -12,6 +12,7 @@ versions in [guidelines/VERSIONS.md](../guidelines/VERSIONS.md).
 | `crosspoint-04-translations` | Adds our texts, also those of the update screen, in English and Brazilian Portuguese | CrossPoint generates its text tables from its own files; other languages show English |
 | `crosspoint-05-return-after-crashes` | Tells the boot guard at every `loop()` that the reader works | Only CrossPoint's `loop()` knows |
 | `crosspoint-06-crosscale-updates` | "Check for Updates" looks for Crosscale releases, compares Crosscale versions, verifies the server and explains what an update replaces | It is CrossPoint's own update function |
+| `crosspoint-07-crosscale-identity` | Shows the Crosscale logo, name and version on the start and sleep screens, in Settings, in the crash report and on the web page, and the CrossPoint version beside it where there is room | They are CrossPoint's own screens and pages |
 | `microlink-01-wipe-temporary-secrets` | Overwrites the buffers that held the auth key and one handshake value before they are released | They are private to MicroLink |
 | `microlink-02-relay-region` | Lets the program choose the relay region when MicroLink starts, not only when it is compiled | MicroLink reads a compiled constant |
 | `microlink-03-external-task-stacks` | Puts the stacks of three of MicroLink's four tasks, 34 KB, in external memory | MicroLink creates its own tasks |

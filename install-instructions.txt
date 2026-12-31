@@ -1,12 +1,12 @@
 CROSSCALE
 Tailscale for CrossPoint on the Xteink X4 Pro
 Installation and use
-Version 0.5.0, for CrossPoint 2.1.0. Do not use older versions.
+Version 0.6.0, for CrossPoint 2.1.0. Do not use older versions.
 
 
 BEFORE INSTALLING
 
-Version 0.5.0 was tested in an emulator only. 0.4.0 works on one real reader, as its owner reported on 2026-12-31. Other
+Version 0.6.0 was tested in an emulator only. 0.4.0 works on one real reader, as its owner reported on 2026-12-31. Other
 units may differ. If the firmware crashes or freezes three times in a row while starting, the reader returns by itself to the
 firmware it had before. This does not catch every failure. With a reader whose USB is locked (some from third-party
 stores), a failure that escapes it may have no way out. Decide with that in mind.
@@ -23,13 +23,13 @@ INSTALL (X4 PRO ONLY)
    https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.1.0
 2. Copy both .bin files to the SD card.
 3. On the reader, open Settings > System > "SD Card Firmware Update" and select
-   crosscale-0.5.0-x4pro.bin
+   crosscale-0.6.0-x4pro.bin
 
 
 UPDATE FROM A CROSSCALE BEFORE 0.5.0
 
 1. Install the OFFICIAL 2.1.0 .bin first, with the same menu, and let it start. The Tailscale row disappears.
-2. Then install crosscale-0.5.0-x4pro.bin once.
+2. Then install crosscale-0.6.0-x4pro.bin once.
 
 This keeps the official firmware as the one the reader returns to. No new Tailscale key is needed.
 
@@ -88,6 +88,6 @@ docs/INSTALL_AND_RECOVERY.md in the zip has every step, and what the automatic r
 
 STATUS
 
-0.5.0 was tested in an emulator only. 0.4.0 works on one real X4 Pro, also away from home. New in this version: "Check for
-Updates" finds new versions of Crosscale. If something fails, please report the exact message on the
-screen.
+0.6.0 was tested in an emulator only. 0.4.0 works on one real X4 Pro, also away from home. New in this version: the Crosscale
+logo and version on the screens. CHANGELOG.md in the zip lists the changes. If something fails, please report the exact message
+on the screen.
