@@ -21,7 +21,8 @@ run_test logic address,undefined "$link"/{ConnectionMachine,AuthKey}.cpp
 run_test settings address,undefined "$link"/{TailscaleSettings,AuthKey}.cpp
 run_test adapter address,undefined "$link"/{LinkState,MicrolinkAdapter,PeerProbe}.cpp
 run_test names address,undefined "$link"/{DnsMessage,NameRoutes}.cpp
-run_test guard address,undefined "$link"/{SyncGuard,ServerAddress}.cpp
+run_test guard address,undefined "$link"/{ServerGuard,ServerAddress}.cpp
+run_test places address,undefined "$link"/ServerPlaces.cpp
 run_test updates address,undefined "$updates"/Release.cpp
 run_test boot_guard address,undefined "$guard"/{CrashCounter,AppImage}.cpp
 connection=("$link"/{TailscaleConnection,ConnectionMachine,LinkState,MicrolinkAdapter,PeerProbe}.cpp)

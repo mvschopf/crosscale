@@ -1,0 +1,33 @@
+# The registration expires while the reader is off line; signing in brings it back.
+# scripts/test_connection.sh expires it and approves it again while this runs.
+timeout:240
+ready
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+touch:240,386
+wait-log:\[TS\] State 2
+wait-quiet:3
+touch:240,386
+wait-log:\[TS\] Stopped, error=0
+# The registration ends now
+wait:15
+touch:240,386
+wait-log:\[TS\] Stopped, error=8
+wait-quiet:3
+shot:expired
+# The message moves the rows below it down
+touch:240,420
+wait-log:asking for a sign-in
+wait-log:\[TS\] State 6
+wait-quiet:3
+shot:sign-in
+wait-log:\[TS\] State 2
+wait-quiet:3
+shot:connected
+expect-no-log:Guru Meditation

@@ -1,7 +1,8 @@
 // Which requests may leave the reader, and how the server is read from a URL.
 #include <NameResolver.h>
 #include <ServerAddress.h>
-#include <SyncGuard.h>
+#include <ServerGuard.h>
+#include <ServerPlaces.h>
 #include <TailscaleSettings.h>
 #include <TunnelRoute.h>
 
@@ -105,6 +106,19 @@ void testNameWithoutTunnel() {
   check(mayContact(BY_NAME) && lookups == 0, "a public server does not");
 }
 
+// A download connects again by itself, with the password, when its connection breaks.
+void testTunnelLost() {
+  reset(false, ServerPlace::Tailnet);
+  check(tunnelLost("http://100.64.0.1:8080/book") && tunnelLost(BY_NAME), "a tailnet server without the tunnel");
+  check(!tunnelLost("https://203.0.113.1/font") && !tunnelLost("https://fonts.example/a"), "other downloads go on");
+  tunnel = true;
+  check(!tunnelLost("http://100.64.0.1:8080/book") && !tunnelLost(BY_NAME), "nothing is lost with the tunnel");
+  tunnel = false;
+  enabled = false;
+  check(!tunnelLost("http://100.64.0.1:8080/book") && !tunnelLost(BY_NAME), "as the original while off");
+  check(lookups == 0, "without a lookup");
+}
+
 }  // namespace
 
 namespace tailscale {
@@ -129,5 +143,6 @@ int main() {
   testWrittenAddress();
   testNameWithTunnel();
   testNameWithoutTunnel();
+  testTunnelLost();
   return finishTests("guard");
 }

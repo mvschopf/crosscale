@@ -3,6 +3,16 @@
 What changed in each version, for the people who use it. The newest is first, and the list starts with 0.6.0.
 The [reports](reports/) have the earlier versions, the tests and the technical details.
 
+## 0.8.0 - 2026-12-31
+
+Sign in to Tailscale by scanning a QR code, and safer book catalogs.
+
+- New: "Connect now" shows a QR code. Scan it with your phone and approve the reader in your Tailscale account. No key and no
+  file on the SD card are needed. The key file still works.
+- When the reader's registration in Tailscale has expired, a new QR code brings the same reader back.
+- With Tailscale on but not connected, nothing is sent to a book catalog in your Tailscale network, and the screen says why.
+  Public catalogs still open, once the reader has opened them with Tailscale connected.
+
 ## 0.7.0 - 2026-12-31
 
 Safer sync, a clear message when the reader's registration ends, and a connection test.

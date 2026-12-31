@@ -19,11 +19,11 @@
 - MicroLink's build-time options for a key and Wi-Fi credentials must never be used: they would end up in
   the firmware file. `scripts/verify.sh` rejects anything that looks like an auth key.
 
-- With Tailscale on, sync requests to a server in the tailnet leave only through the tunnel (since 0.7.0, decision 24 in
-  [ARCHITECTURE.md](ARCHITECTURE.md)). They include the user name and a password hash, which is enough to sign in.
-- This does not cover catalogs. If the tunnel is down or was skipped, CrossPoint still sends their requests over the ordinary network,
-  with the catalog's user name and password if it has them. Nor does it cover anything while Tailscale is off. Use passwords for
-  these servers that are not used anywhere else.
+- Signing in with the QR code needs no key at all. Whoever opens the address on the screen can add the reader to an account of
+  their own, so do not show it to others. It is never written to the log, and is forgotten when the connection ends.
+- With Tailscale on, sync and catalog requests to a server in the tailnet leave only through the tunnel (sync since 0.7.0, catalogs
+  since 0.8.0, decision 24 in [ARCHITECTURE.md](ARCHITECTURE.md)). They can include a password, or a hash that is enough to sign in.
+- This does not cover plugins, nor anything while Tailscale is off. Use passwords for these servers that are not used anywhere else.
 
 ## When the registration expires
 
@@ -44,7 +44,8 @@ so that a stolen key gives little. In the tailnet policy file, with an invented 
 }
 ```
 
-Create the reader's auth key with the tag `tag:reader`. This has effect only if no other rule covers the reader: the default
+Create the reader's auth key with the tag `tag:reader`. After a sign-in with the QR code, give the reader this tag in the admin console
+instead; until then it can reach whatever its owner can. This has effect only if no other rule covers the reader: the default
 rule, which allows everything from `*` to `*`, must first be replaced by rules for the owner's other devices. Tailscale's
 [grants reference](https://tailscale.com/docs/reference/syntax/grants) explains the format. These rules were not
 tried here with Tailscale's own servers.
@@ -53,7 +54,8 @@ tried here with Tailscale's own servers.
 
 - Certificate and server name verification of update downloads (`module/updates/VerifiedFetch.cpp`)
 - Relay certificate verification (`CONFIG_ML_DERP_VERIFY_CERT`)
-- The question to `SyncGuard` before each sync request (`patches/crosspoint-08-sync-needs-tunnel.patch`)
+- The question to `ServerGuard` before each sync and catalog request (`patches/crosspoint-08-sync-needs-tunnel.patch` and
+  `patches/crosspoint-09-catalogs-need-tunnel.patch`)
 - Enforcement of the tailnet access rules (`CONFIG_ML_PACKET_FILTER_ENFORCE`)
 - The control server's built-in public key. The connection uses port 80, but is encrypted and
   authenticated with that key (Tailscale's Noise protocol).

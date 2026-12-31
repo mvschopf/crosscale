@@ -1,0 +1,30 @@
+# Tailscale on, but the user does not sign in: nothing may be sent to a catalog in the tailnet
+timeout:240
+ready
+# Settings, Connectivity, Tailscale, on
+touch:240,634
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+# Back to the home screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+shot:home
+# OPDS Browser: joins Wi-Fi, connects Tailscale, then loads the catalog
+touch:240,490
+wait-log:\[TS\] State 6
+wait-quiet:3
+touch:240,700
+wait-log:Request not sent
+wait-quiet:3
+shot:blocked
+expect-no-log:wolfSSL
+expect-no-log:Guru Meditation

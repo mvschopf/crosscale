@@ -29,12 +29,6 @@ bool setRegistration(Registration state);
 uint16_t relayRegion();
 bool setRelayRegion(uint16_t region);
 
-// Where the sync server was found the last time it could be asked about safely.
-enum class ServerPlace : uint8_t { Unknown, Tailnet, Outside };
-ServerPlace rememberedPlace(const std::string& host);
-// Keeps one server, the last one.
-bool rememberPlace(const std::string& host, ServerPlace place);
-
 // Reads the key file. `key` is filled only for KeyFile::Present. A blank file is
 // Missing: eraseKeyFile() leaves one if the power fails halfway.
 KeyFile readKeyFile(std::string& key);

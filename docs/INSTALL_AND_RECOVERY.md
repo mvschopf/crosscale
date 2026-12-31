@@ -65,7 +65,7 @@ The only way for versions before 0.5.0.
 2. Install the **official** one and let it start. The "Tailscale" row disappears from Settings > Connectivity.
 3. Install the new CrosScale once.
 
-The official firmware is then in the other area again. The Tailscale registration and the settings stay, so no new key is needed.
+The official firmware is then in the other area again. The Tailscale registration and the settings stay, so there is no need to sign in again.
 
 ## Automatic return
 
@@ -127,6 +127,6 @@ SD card, the reader goes from one to the other every three crashes. Recovery mod
 The official firmware does not have this protection. Once the reader is back there, it behaves as it always did.
 
 The reports for [0.2.2](../reports/0.2.2-tests.md), [0.2.3](../reports/0.2.3.md), [0.3.0](../reports/0.3.0.md), [0.4.0](../reports/0.4.0.md),
-[0.5.0](../reports/0.5.0.md), [0.6.0](../reports/0.6.0.md) and [0.7.0](../reports/0.7.0.md) have the results. On a real reader, only the
-installation of 0.2.2, 0.2.3, 0.3.0 and 0.4.0 from the SD card is confirmed, and that of 0.6.0 with "Check for Updates". Recovery
-and the automatic return were tried only in the emulator.
+[0.5.0](../reports/0.5.0.md), [0.6.0](../reports/0.6.0.md), [0.7.0](../reports/0.7.0.md) and [0.8.0](../reports/0.8.0.md) have the results. On a real reader, only the
+installation of 0.2.2, 0.2.3, 0.3.0 and 0.4.0 from the SD card is confirmed, and that of 0.6.0 with "Check for Updates". 0.7.0 and
+0.8.0 also run there, but how they were installed was not reported. Recovery and the automatic return were tried only in the emulator.

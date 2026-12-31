@@ -5,12 +5,13 @@
 namespace tailscale {
 
 enum class ConnectionState : uint8_t {
-  Off,           // No task and no tunnel
-  Connecting,    // Reading the key, starting MicroLink or waiting for the tailnet
-  Connected,     // The tunnel is up and has an address
-  Reconnecting,  // It was connected and MicroLink is trying again
-  Stopping,      // Releasing the tunnel, after a request or an error
-  Failed,        // Over because of `error`; connect() tries again, except after StopFailed
+  Off,               // No task and no tunnel
+  Connecting,        // Reading the key, starting MicroLink or waiting for the tailnet
+  Connected,         // The tunnel is up and has an address
+  Reconnecting,      // It was connected and MicroLink is trying again
+  Stopping,          // Releasing the tunnel, after a request or an error
+  Failed,            // Over because of `error`; connect() tries again, except after StopFailed
+  WaitingForSignIn,  // The owner has to open signInUrl() and approve this device
 };
 
 enum class ConnectionError : uint8_t {
@@ -23,6 +24,7 @@ enum class ConnectionError : uint8_t {
   Cancelled,            // The user went on without waiting for the connection
   StopFailed,           // MicroLink did not end in time; only a restart releases it
   RegistrationExpired,  // The registration ended, or was removed in the admin console
+  SignInFailed,         // The control server ended the sign-in
 };
 
 struct ConnectionStatus {

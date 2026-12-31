@@ -64,6 +64,8 @@ const char* statusText(const bool enabled) {
       return tr(STR_CONNECTING);
     case ConnectionState::Connected:
       return tr(STR_CONNECTED);
+    case ConnectionState::WaitingForSignIn:
+      return tr(STR_TAILSCALE_SIGN_IN);
     case ConnectionState::Reconnecting:
       return tr(STR_TAILSCALE_RECONNECTING);
     case ConnectionState::Stopping:
@@ -87,6 +89,8 @@ const char* errorText() {
       return tr(STR_TAILSCALE_KEY_REJECTED_HINT);
     case ConnectionError::RegistrationExpired:
       return tr(STR_TAILSCALE_EXPIRED_HINT);
+    case ConnectionError::SignInFailed:
+      return tr(STR_TAILSCALE_SIGN_IN_FAILED);
     case ConnectionError::StartFailed:
       return tr(STR_TAILSCALE_START_FAILED);
     case ConnectionError::LinkFailed:

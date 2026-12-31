@@ -1,0 +1,35 @@
+# The same with a catalog outside the tailnet: it opens, and the book arrives
+timeout:240
+ready
+# Settings, Connectivity, Tailscale, on
+touch:240,634
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+# Back to the home screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+shot:home
+# OPDS Browser: joins Wi-Fi, connects Tailscale, then loads the catalog
+touch:240,490
+wait-log:\[TS\] State 6
+wait-quiet:3
+touch:240,700
+wait-quiet:6
+shot:catalog
+# Download the book
+touch:240,145
+wait-screen
+touch:240,745
+wait-quiet:15
+shot:downloaded
+expect-no-log:Download failed
+expect-no-log:Guru Meditation

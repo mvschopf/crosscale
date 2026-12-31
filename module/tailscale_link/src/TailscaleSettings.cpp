@@ -20,8 +20,6 @@ constexpr char ENABLED[] = "enabled";
 constexpr char REGISTERED[] = "registered";
 constexpr char EXPIRED[] = "expired";
 constexpr char REGION[] = "region";
-constexpr char SERVER[] = "server";
-constexpr char SERVER_IN_TAILNET[] = "server_inside";
 // Room for the key plus a byte order mark, spaces and line ends.
 constexpr size_t MAX_KEY_FILE_SIZE = 512;
 
@@ -74,27 +72,6 @@ Registration registration() {
 
 bool setRegistration(const Registration state) {
   return writeFlag(REGISTERED, state == Registration::Registered) && writeFlag(EXPIRED, state == Registration::Expired);
-}
-
-ServerPlace rememberedPlace(const std::string& host) {
-  Preferences store;
-  if (!store.begin(NAMESPACE, false)) return ServerPlace::Unknown;
-  const bool same = store.isKey(SERVER) && host == store.getString(SERVER, "").c_str();
-  const bool inside = store.getBool(SERVER_IN_TAILNET, true);
-  store.end();
-  if (!same) return ServerPlace::Unknown;
-  return inside ? ServerPlace::Tailnet : ServerPlace::Outside;
-}
-
-bool rememberPlace(const std::string& host, const ServerPlace place) {
-  // First, so that a failure in between cannot leave a tailnet server as an outside one.
-  if (!writeFlag(SERVER_IN_TAILNET, true)) return false;
-  Preferences store;
-  if (!store.begin(NAMESPACE, false)) return false;
-  const bool saved = store.putString(SERVER, host.c_str()) == host.size();
-  store.end();
-  if (!saved) LOG_ERR("TS", "Could not save setting %s", SERVER);
-  return saved && (place == ServerPlace::Tailnet || writeFlag(SERVER_IN_TAILNET, false));
 }
 
 uint16_t relayRegion() {

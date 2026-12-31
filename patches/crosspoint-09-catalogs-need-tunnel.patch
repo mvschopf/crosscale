@@ -1,0 +1,134 @@
+diff --git a/src/activities/browser/OpdsBookBrowserActivity.cpp b/src/activities/browser/OpdsBookBrowserActivity.cpp
+index 5057fdc..b093b0f 100644
+--- a/src/activities/browser/OpdsBookBrowserActivity.cpp
++++ b/src/activities/browser/OpdsBookBrowserActivity.cpp
+@@ -14,6 +14,7 @@
+ #include <OpdsPublicationDoc.h>
+ #include <OpdsSearchTemplate.h>
+ #include <ResumableFetch.h>
++#include <ServerGuard.h>
+ #include <StreamingJsonParser.h>
+ #include <Util.h>
+ #include <WolfsslCrypto.h>
+@@ -365,6 +366,10 @@ void OpdsBookBrowserActivity::fetchFeed(const std::string& path) {
+   }
+ 
+   const std::string url = UrlUtils::buildUrl(server.url, path);
++  if (!tailscale::mayContact(url)) {
++    fail(StrId::STR_TAILSCALE_CATALOG_BLOCKED);
++    return;
++  }
+   OpdsFeedParser parser;
+   const auto status = opdsClient.fetchFeed(url, parser);
+   // The token state may have changed (renewed, or cleared on failure); persist
+@@ -590,7 +595,7 @@ void OpdsBookBrowserActivity::downloadBook(const OpdsEntry& book) {
+     std::string resolved;
+     bool resolvedEpub = false;
+     if (!opdsClient.resolveIndirect(downloadUrl, resolved, resolvedEpub)) {
+-      fail(StrId::STR_OPDS_NOT_A_BOOK);
++      fail(tailscale::mayContact(downloadUrl) ? StrId::STR_OPDS_NOT_A_BOOK : StrId::STR_TAILSCALE_CATALOG_BLOCKED);
+       return;
+     }
+     downloadUrl = resolved;
+@@ -614,6 +619,10 @@ void OpdsBookBrowserActivity::downloadBook(const OpdsEntry& book) {
+ 
+   HttpDownloader::DownloadError result;
+   for (int attempt = 0; attempt < 2; ++attempt) {
++    if (!tailscale::mayContact(downloadUrl)) {
++      fail(StrId::STR_TAILSCALE_CATALOG_BLOCKED);
++      return;
++    }
+     {
+       const freeink::opds::HttpAuth dlAuth = opdsClient.downloadAuth(downloadUrl);
+       std::vector<HttpDownloader::Header> headers = dlAuth.headers;
+@@ -668,6 +677,10 @@ void OpdsBookBrowserActivity::downloadLcpBook(const OpdsEntry& book) {
+ 
+   const std::string feedUrl = UrlUtils::buildUrl(server.url, currentPath);
+   const std::string licenseUrl = UrlUtils::buildUrl(feedUrl, book.href);
++  if (!tailscale::mayContact(licenseUrl)) {
++    fail(StrId::STR_TAILSCALE_CATALOG_BLOCKED);
++    return;
++  }
+ 
+   // The license fetch uses the catalog's own credentials; the fulfillment
+   // service only ever sees the license document itself.
+@@ -996,6 +1009,7 @@ void OpdsBookBrowserActivity::loadDetailCover(const std::string& docUrl, const s
+   if (coverHref.empty()) return;
+ 
+   const std::string url = UrlUtils::buildUrl(docUrl, coverHref);
++  if (!tailscale::mayContact(url)) return;
+   // The decoder factory picks JPEG vs PNG by file extension; name the temp to
+   // match. Default to JPEG (the common case, and content-negotiated URLs with
+   // no extension).
+@@ -1116,7 +1130,7 @@ void OpdsBookBrowserActivity::performSearch(const std::string& query) {
+   beginLoading();
+ 
+   if (!ensureSearchTemplate()) {
+-    fail(StrId::STR_FETCH_FEED_FAILED);
++    fail(tailscale::mayContact(server.url) ? StrId::STR_FETCH_FEED_FAILED : StrId::STR_TAILSCALE_CATALOG_BLOCKED);
+     return;
+   }
+ 
+diff --git a/src/network/HttpDownloader.cpp b/src/network/HttpDownloader.cpp
+index 39255b2..41fe392 100644
+--- a/src/network/HttpDownloader.cpp
++++ b/src/network/HttpDownloader.cpp
+@@ -3,6 +3,7 @@
+ #include <Arduino.h>
+ #include <Logging.h>
+ #include <ResumableFetch.h>
++#include <ServerGuard.h>
+ 
+ #include <algorithm>
+ #include <functional>
+@@ -54,11 +55,13 @@ HttpDownloader::DownloadError runGetSecure(const std::string& url, const std::st
+   freeink::FetchOptions options;
+   options.redirectToHttp = downgradeRedirectsToHttp;
+   bool answeredBySameOrigin = true;
++  bool tunnelLost = false;
+   const freeink::FetchResult result = freeink::fetchResumable(
+       url, options,
+       [&](freeink::SecureHttpClient& http, const bool sameOrigin) {
+         if (clientOut) *clientOut = &http;
+         answeredBySameOrigin = sameOrigin;
++        tunnelLost = sameOrigin && tailscale::tunnelLost(url);
+         applyCommonClientSetup(http);
+         // Credentials and caller headers stay with the starting origin; a
+         // redirect elsewhere (or to plain http) gets neither.
+@@ -69,7 +72,7 @@ HttpDownloader::DownloadError runGetSecure(const std::string& url, const std::st
+         LOG_DBG("HTTP", "wolfSSL GET: %s (heap %u, max block %u)", url.c_str(), (unsigned)ESP.getFreeHeap(),
+                 (unsigned)ESP.getMaxAllocHeap());
+       },
+-      sink, [cancelFlag] { return cancelFlag && *cancelFlag; });
++      sink, [cancelFlag, &tunnelLost] { return tunnelLost || (cancelFlag && *cancelFlag); });
+   if (bytesOut) *bytesOut = result.bytes;
+   // FetchResult::status is -1 when no response arrived (bad URL, DNS, connect, TLS).
+   g_lastStatus = result.status < 0 ? 0 : result.status;
+diff --git a/src/network/OpdsHttpTransport.cpp b/src/network/OpdsHttpTransport.cpp
+index 3240189..65e066a 100644
+--- a/src/network/OpdsHttpTransport.cpp
++++ b/src/network/OpdsHttpTransport.cpp
+@@ -1,5 +1,7 @@
+ #include "OpdsHttpTransport.h"
+ 
++#include <ServerGuard.h>
++
+ #include "network/HttpDownloader.h"
+ #include "util/UrlUtils.h"
+ 
+@@ -9,6 +11,7 @@ fo::HttpResult OpdsHttpTransport::get(const std::string& url, const fo::HttpAuth
+                                       const char* acceptLanguage, const bool captureErrorBody,
+                                       const fo::OpdsDataSink& onChunk) {
+   fo::HttpResult result;
++  if (!tailscale::mayContact(url)) return result;
+   HttpDownloader::FetchOptions options;
+   options.username = auth.username;
+   options.password = auth.password;
+@@ -26,6 +29,7 @@ fo::HttpResult OpdsHttpTransport::get(const std::string& url, const fo::HttpAuth
+ 
+ bool OpdsHttpTransport::postForm(const std::string& url, const std::string& body, std::string& outResponse,
+                                  int& outStatus) {
++  if (!tailscale::mayContact(url)) return false;
+   return HttpDownloader::postForm(url, body, outResponse, &outStatus);
+ }
+ 

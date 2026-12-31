@@ -5,6 +5,7 @@
 #include <freertos/task.h>
 
 #include <string>
+#include <utility>
 
 #include "MicrolinkAdapter.h"
 #include "TailscaleSettings.h"
@@ -26,10 +27,11 @@ TailscaleConnection& connection() {
   return instance;
 }
 
-bool TailscaleConnection::connect() {
+bool TailscaleConnection::connect(const SignIn signIn) {
   if (workerRunning.load()) return false;
   if (!machine.begin()) return false;
   stopRequest.store(StopRequest::None);
+  signInMode = signIn;
   workerRunning.store(true);
   publish();
   if (xTaskCreate(&TailscaleConnection::taskEntry, "tailscale", WORKER_STACK_BYTES, this, WORKER_PRIORITY, nullptr) ==
@@ -47,6 +49,16 @@ bool TailscaleConnection::connect() {
 void TailscaleConnection::disconnect() { stopRequest.store(StopRequest::Disconnect); }
 void TailscaleConnection::cancel() { stopRequest.store(StopRequest::Cancel); }
 
+std::string TailscaleConnection::signInUrl() {
+  const std::lock_guard<std::mutex> lock(urlMutex);
+  return url;
+}
+
+void TailscaleConnection::setSignInUrl(std::string value) {
+  const std::lock_guard<std::mutex> lock(urlMutex);
+  url = std::move(value);
+}
+
 void TailscaleConnection::taskEntry(void* self) {
   static_cast<TailscaleConnection*>(self)->run();
   vTaskDelete(nullptr);
@@ -56,6 +68,7 @@ void TailscaleConnection::run() {
   {
     MicrolinkAdapter adapter;
     if (startLink(adapter)) followLink(adapter);
+    setSignInUrl({});
     publish();
     if (stopLink(adapter)) {
       machine.stopped();
@@ -87,7 +100,7 @@ bool TailscaleConnection::startLink(MicrolinkAdapter& adapter) {
     return false;
   }
   const Registration known = registration();
-  if (file == KeyFile::Missing && known == Registration::None) {
+  if (file == KeyFile::Missing && known == Registration::None && signInMode == SignIn::Refused) {
     machine.fail(ConnectionError::KeyMissing);
     return false;
   }
@@ -111,13 +124,31 @@ void TailscaleConnection::keyUsed(MicrolinkAdapter& adapter) {
   adapter.forgetKey();
 }
 
+// The registration ended. Signing in needs a new device key; the device stays the same.
+bool TailscaleConnection::signInAgain(MicrolinkAdapter& adapter) {
+  return adapter.stop() && MicrolinkAdapter::renewDeviceKey() && setRegistration(Registration::None) &&
+         adapter.start("", DEVICE_NAME, relayRegion());
+}
+
+LinkState TailscaleConnection::linkState(MicrolinkAdapter& adapter) {
+  const LinkState link = adapter.state();
+  if (signInMode == SignIn::Refused) return link == LinkState::LoginOffered ? LinkState::LoginRequired : link;
+  if (link == LinkState::LoginOffered) setSignInUrl(adapter.loginUrl());
+  // Once only: signInAgain() leaves no registration.
+  if (link != LinkState::LoginRequired || registration() == Registration::None) return link;
+  LOG_INF("TS", "Registration expired, asking for a sign-in");
+  if (signInAgain(adapter)) return LinkState::Connecting;
+  machine.fail(ConnectionError::StartFailed);
+  return LinkState::Failed;
+}
+
 void TailscaleConnection::followLink(MicrolinkAdapter& adapter) {
   bool keyHandled = false;
   while (true) {
     const StopRequest request = stopRequest.load();
     if (request == StopRequest::Disconnect) machine.requestStop();
     if (request == StopRequest::Cancel) machine.fail(ConnectionError::Cancelled);
-    machine.linkChanged(adapter.state(), adapter.address());
+    machine.linkChanged(linkState(adapter), adapter.address());
     const ConnectionStatus now = machine.status();
     if (!(now == published.load())) LOG_INF("TS", "State %d", static_cast<int>(now.state));
 

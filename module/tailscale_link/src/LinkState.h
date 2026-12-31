@@ -9,7 +9,8 @@ enum class LinkState {
   Connected,
   Reconnecting,
   KeyRejected,
-  LoginRequired,
+  LoginRequired,  // The registration ended, or there is none
+  LoginOffered,   // The same, and the server gave an address where the owner can sign in
   Failed,
 };
 

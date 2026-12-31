@@ -14,6 +14,7 @@ versions in [guidelines/VERSIONS.md](../guidelines/VERSIONS.md).
 | `crosspoint-06-crosscale-updates` | "Check for Updates" looks for CrosScale releases, compares CrosScale versions, verifies the server and explains what an update replaces | It is CrossPoint's own update function |
 | `crosspoint-07-crosscale-identity` | Shows the CrosScale logo, name and version on the start and sleep screens, in Settings, in the crash report and on the web page, and the CrossPoint version beside it where there is room | They are CrossPoint's own screens and pages |
 | `crosspoint-08-sync-needs-tunnel` | Asks our module before each sync request, and shows why one was not sent | The requests start inside CrossPoint's sync code |
+| `crosspoint-09-catalogs-need-tunnel` | The same for lists, covers and books of catalogs, and stops a download that lost the tunnel | The requests start inside CrossPoint's catalog screen and download function |
 | `microlink-01-wipe-temporary-secrets` | Overwrites the buffers that held the auth key and one handshake value before they are released | They are private to MicroLink |
 | `microlink-02-relay-region` | Lets the program choose the relay region when MicroLink starts, not only when it is compiled | MicroLink reads a compiled constant |
 | `microlink-03-external-task-stacks` | Puts the stacks of three of MicroLink's four tasks, 34 KB, in external memory | MicroLink creates its own tasks |

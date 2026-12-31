@@ -1,9 +1,10 @@
-#include "SyncGuard.h"
+#include "ServerGuard.h"
 
 #include <Logging.h>
 
 #include "NameResolver.h"
 #include "ServerAddress.h"
+#include "ServerPlaces.h"
 #include "TailscaleSettings.h"
 #include "TunnelRoute.h"
 
@@ -32,8 +33,15 @@ bool mayContact(const std::string& url) {
   if (host.empty()) return true;  // CrossPoint refuses such a URL itself
   const uint32_t address = parseIpv4(host);
   const bool allowed = address == 0 ? mayContactName(host) : !isTailnetAddress(address) || tunnelIsUp();
-  if (!allowed) LOG_ERR("TS", "Sync request not sent: no tunnel");
+  if (!allowed) LOG_ERR("TS", "Request not sent: no tunnel");
   return allowed;
+}
+
+bool tunnelLost(const std::string& url) {
+  if (!isEnabled() || tunnelIsUp()) return false;
+  const std::string host = parseServerAddress(url).host;
+  const uint32_t address = parseIpv4(host);
+  return address == 0 ? rememberedPlace(host) == ServerPlace::Tailnet : isTailnetAddress(address);
 }
 
 }  // namespace tailscale

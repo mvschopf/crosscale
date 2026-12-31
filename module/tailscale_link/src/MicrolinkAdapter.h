@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <string>
 
 #include "LinkState.h"
 
@@ -44,6 +45,9 @@ class MicrolinkAdapter {
   // Call it repeatedly while connecting. It reports Connected only when the online
   // peers can be reached (see PeerProbe), and does not wait.
   LinkState state();
+  // Where the owner can sign in, or empty. Whoever opens it can add this device to
+  // an account, so it is only for the screen, never for the log.
+  std::string loginUrl() const;
   // Tailnet IPv4 address in host byte order, or 0 while there is none.
   uint32_t address() const;
 
@@ -51,10 +55,12 @@ class MicrolinkAdapter {
   struct Credentials;
 
   void updateNameRoutes() const;
+  LinkState loginState();
 
   microlink_s* handle = nullptr;
   std::unique_ptr<Credentials> credentials;
   std::unique_ptr<class PeerProbe> probe;  // Only between MicroLink's connection and ours
+  bool loginOffered = false;               // Since start()
   bool peersReached = false;               // Checked once; later drops are MicroLink's own states
 };
 

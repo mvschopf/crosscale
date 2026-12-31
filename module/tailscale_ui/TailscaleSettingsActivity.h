@@ -32,6 +32,7 @@ class TailscaleSettingsActivity final : public TailscaleListActivity {
   bool tunnelInUse() const;
   void toggleEnabled();
   void toggleConnection();
+  void openConnectScreen();
   void openRegions();
   void openTest();
 

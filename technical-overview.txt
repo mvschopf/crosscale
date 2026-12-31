@@ -1,7 +1,7 @@
 CROSSCALE
 Tailscale for CrossPoint on the Xteink X4 Pro
 Technical overview for developers
-Version 0.7.0, 2026-12-31. Do not use older versions.
+Version 0.8.0, 2026-12-31. Do not use older versions.
 
 
 1. WHAT IT IS
@@ -10,12 +10,12 @@ CrosScale is a minimal Tailscale client inside CrossPoint 2.1.0 for the Xteink X
 It connects, disconnects, shows the state and the IP address, and lets CrossPoint's network features reach the
 owner's tailnet. Nothing else is in scope.
 
-0.7.0 is tested in an emulator only, against a private Headscale server. 0.6.0 also runs on
-one real reader, with Tailscale's own servers, as its owner reported.
+0.8.0 is tested in an emulator, against a private Headscale server, and works on one real
+reader, with Tailscale's own servers, as its owner reported. Failure cases: emulator only.
 
 Files delivered (this one and the instructions are also in the zip):
   crosscale.zip                          source, patches, scripts, tests, documentation
-  crosscale-0.7.0-x4pro.bin              firmware, X4 Pro only
+  crosscale-0.8.0-x4pro.bin              firmware, X4 Pro only
   install-instructions.txt                     how to install, connect and go back
 
 In the zip, start with README.md and then guidelines/ (ARCHITECTURE, SECURITY, AI_DEVELOPMENT_RULES, VERSIONS).
@@ -57,13 +57,14 @@ The zip contains only our code and patches. scripts/fetch.sh downloads the origi
     PeerProbe              devices can be reached, for up to 8 seconds.
     NameResolver,          Look up names at the DNS servers of the tailnet's settings.
     NameRoutes, DnsMessage
-  SyncGuard,             Sync requests to the tailnet leave only through the tunnel. "Test connection" tries the way
-    ServerCheck          to the server without sending anything.
+    ServerGuard,           Sync and catalog requests to the tailnet leave only through the tunnel. ServerPlaces
+    ServerPlaces,          remembers which servers are there. "Test connection" tries the way to the server
+    ServerCheck            without sending anything.
   module/boot_guard        Returns to the previous firmware after three crashes in a row while starting.
   module/updates           Release names and versions, and a download that verifies the server.
   module/branding          The logo and the name shown on the screens.
 
-Eight small patches change CrossPoint, and five change MicroLink.
+Nine small patches change CrossPoint, and five change MicroLink.
   01  opens the connection screen after Wi-Fi joins
   02  adds the Tailscale row to Settings > Connectivity
   03  connects before CrossPoint's network work on the way to sleep
@@ -72,6 +73,7 @@ Eight small patches change CrossPoint, and five change MicroLink.
   06  makes "Check for Updates" look for CrosScale releases
   07  shows the CrosScale logo, name and version. Other software still sees CrossPoint 2.1.0
   08  asks our module before each sync request
+  09  the same for catalogs, and stops a download that lost the tunnel
   microlink-01  wipes the auth key and one handshake value from MicroLink's buffers
   microlink-02  lets the program choose the relay region
   microlink-03  puts three of MicroLink's four task stacks in external memory
@@ -84,6 +86,7 @@ Arduino core without menuconfig.
 
 4. SECURITY
 
+- The reader signs in with a QR code, or with an auth key. The address in the code is never logged.
 - The auth key is read from tailscale-key.txt on the SD card. The file is overwritten and erased after the
   first successful connection, and copies in memory are wiped. Still use a one-time key with a short expiry.
 - MicroLink keeps the device's own keys in flash without encryption. If the reader is lost, remove it in the
@@ -91,8 +94,7 @@ Arduino core without menuconfig.
 - Relay certificate checks and the tailnet access rules stay enforced.
 - The original CrossPoint accepts any HTTPS certificate for catalogs. This project did not change that.
 - Update downloads verify the server. The file itself is not signed: who controls the GitHub account controls the updates.
-- With Tailscale on, sync requests to the tailnet leave only through the tunnel. Catalog requests are not held back: if the
-  tunnel is down, CrossPoint sends them over the ordinary network, with the catalog's password if it has one.
+- With Tailscale on, sync and catalog requests to the tailnet leave only through the tunnel. Plugins are not covered.
 - The bootloader and the partition table are identical to the original build.
 
 
@@ -115,7 +117,7 @@ test server. Never install that build on a reader.
 
 Compiled: the release build passes every check in scripts/verify.sh. Our code has no warnings; MicroLink has one.
 
-  Firmware size                    5,697,488 bytes (original: 5,360,752)
+  Firmware size                    5,701,264 bytes (original: 5,360,752)
   Program space used               86.9% (original: 81.7%)
   Free internal memory, home       about 163 KB (original: about 171 KB)
   Free internal memory, connected  about 65 to 75 KB, about 62 KB at the lowest (a real reader has less)
@@ -123,7 +125,7 @@ Compiled: the release build passes every check in scripts/verify.sh. Our code ha
 Tested in the emulator, release build:
   - Tailscale off: the home, settings and local catalog screens match the original (compared in earlier versions; since 0.6.0 the
     logo, the name and the version differ on purpose)
-  - missing key and invalid key
+  - invalid key
   - installation from the SD card, return to the original, and recovery mode
   - firmwares damaged on purpose: return after a crash or a freeze while starting
 
@@ -138,7 +140,9 @@ Tested in the emulator, test build with Headscale:
     same version, false server, download cut short, firmware for another model
   All of these with 24 KB less internal memory than the emulator offers, because a real radio needs more
   - 25 connections in a row, without a memory leak
-  - sync held back without a tunnel, an expired registration and a new key for it, and "Test connection" in six situations
+  - signing in with the QR code, read from the picture of the screen, also after an expired registration
+  - sync and catalogs held back without a tunnel, a catalog outside the tailnet that still opens, a new key after an expired
+    registration, and "Test connection" in six situations
   - cancelling, no internet during sign-in, Wi-Fi lost and back, sleep and wake, Bluetooth turned on
   - CrossPoint Sync with a real CrossPoint Sync 0.5.1 server: login, sending the position, receiving a newer position
     from another device, and sync on sleep; sending, receiving and sleep also through a relay only
@@ -151,9 +155,12 @@ Tested on a real X4 Pro by the owner:
   - 0.4.0: asked to try names in CrossPoint Sync and BookOrbit, the owner answered that it worked. Away from home, through
     a phone's hotspot, syncing and downloading a book both worked.
   - 0.6.0: installed by "Check for Updates" from GitHub. Sync and the BookOrbit catalog work.
+  - 0.7.0: asked to try "Test connection", sync and BookOrbit, the owner answered that everything works.
+  - 0.8.0: sync and book downloads. Then the owner removed the reader from the tailnet and signed in again with the QR code
+    and a real Tailscale account, and answered that all of it worked. The owner has not seen the failure cases there.
 
 Not tested:
-  - 0.7.0 on a real reader, and an expired registration with Tailscale's own servers
+  - on a real reader: an expired registration, sync or a catalog held back without the tunnel, and the automatic return
   - Tailscale's own relays in regions other than Sao Paulo
   - KOReader's own sync server, and file transfer through the tunnel
   - a real Bluetooth remote, battery use, more than 10 minutes connected in a row

@@ -1,0 +1,28 @@
+# No key: the screen shows a code to sign in. scripts/test_connection.sh reads it from
+# the picture and approves the reader, as its owner would do with a phone.
+timeout:240
+ready
+touch:240,562
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+shot:off
+touch:240,138
+wait-screen
+touch:240,386
+wait-log:\[TS\] State 6
+wait-quiet:3
+shot:sign-in
+wait-log:\[TS\] State 2
+wait-quiet:3
+shot:connected
+# The next connection needs no code
+touch:240,386
+wait-log:\[TS\] Stopped, error=0
+wait-quiet:3
+touch:240,386
+wait-log:\[TS\] State 2
+expect-no-log:register/
+expect-no-log:Guru Meditation

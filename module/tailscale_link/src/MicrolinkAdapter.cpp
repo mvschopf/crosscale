@@ -103,6 +103,7 @@ bool MicrolinkAdapter::stop() {
   if (handle == nullptr) return true;
   probe.reset();
   peersReached = false;
+  loginOffered = false;
   setNameRoutes({});
   if (microlink_stop(handle) != ESP_OK) return false;
   microlink_destroy(handle);
@@ -115,6 +116,7 @@ bool MicrolinkAdapter::stop() {
 LinkState MicrolinkAdapter::state() {
   if (handle == nullptr) return LinkState::Off;
   const LinkState link = linkStateFromMicrolink(microlink_get_state(handle));
+  if (link == LinkState::LoginRequired) return loginState();
   if (link != LinkState::Connected) return link;
   updateNameRoutes();
   if (peersReached) return link;
@@ -124,6 +126,21 @@ LinkState MicrolinkAdapter::state() {
   probe.reset();
   peersReached = true;
   return link;
+}
+
+// MicroLink keeps its login state for a moment after the owner has signed in, but
+// already without the address. Only before any offer does that mean "expired".
+LinkState MicrolinkAdapter::loginState() {
+  if (!loginUrl().empty()) {
+    loginOffered = true;
+    return LinkState::LoginOffered;
+  }
+  return loginOffered ? LinkState::Connecting : LinkState::LoginRequired;
+}
+
+std::string MicrolinkAdapter::loginUrl() const {
+  std::array<char, MICROLINK_AUTH_URL_MAX> url{};
+  return handle != nullptr && microlink_get_auth_url(handle, url.data(), url.size()) == ESP_OK ? url.data() : "";
 }
 
 // The network's owner can change them at any time.

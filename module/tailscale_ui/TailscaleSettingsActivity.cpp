@@ -12,6 +12,7 @@
 
 #include "RelayRegionActivity.h"
 #include "SilentRestart.h"
+#include "TailscaleConnectActivity.h"
 #include "TailscaleScreens.h"
 #include "TestConnectionActivity.h"
 #include "activities/network/WifiSelectionActivity.h"
@@ -103,7 +104,12 @@ void TailscaleSettingsActivity::toggleConnection() {
   }
   if (!enabled) return;
   if (WiFi.status() == WL_CONNECTED) {
-    connection().connect();
+    // Only the connect screen can show the code to sign in.
+    if (known == Registration::Registered || keyFile != KeyFile::Missing) {
+      connection().connect();
+    } else {
+      openConnectScreen();
+    }
     return;
   }
   auto wifi = makeUniqueNoThrow<WifiSelectionActivity>(renderer, mappedInput);
@@ -113,6 +119,15 @@ void TailscaleSettingsActivity::toggleConnection() {
   }
   // The Wi-Fi screen opens the Tailscale connect screen by itself.
   startActivityForResult(std::move(wifi), [this](const ActivityResult&) { requestUpdate(); });
+}
+
+void TailscaleSettingsActivity::openConnectScreen() {
+  auto screen = makeUniqueNoThrow<TailscaleConnectActivity>(renderer, mappedInput);
+  if (!screen) {
+    LOG_ERR("TS", "OOM: connect screen, %u bytes", static_cast<unsigned>(sizeof(TailscaleConnectActivity)));
+    return;
+  }
+  startActivityForResult(std::move(screen), [this](const ActivityResult&) { requestUpdate(); });
 }
 
 void TailscaleSettingsActivity::openRegions() {

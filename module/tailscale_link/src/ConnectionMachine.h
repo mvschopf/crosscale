@@ -9,6 +9,7 @@ namespace tailscale {
 // locks, so host tests cover all of it. The controller's worker task drives it.
 //
 //   Off/Failed --begin--> Connecting <--> Connected <--> Reconnecting
+//   Connecting <--> WaitingForSignIn
 //   any active state --requestStop/fail/link error--> Stopping
 //   Stopping --stopped--> Off, or Failed when there was an error
 //   Stopping --stopFailed--> Failed for good: begin() is refused until a restart

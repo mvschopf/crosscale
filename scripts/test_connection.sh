@@ -8,9 +8,9 @@
 RELEASE=$CROSSPOINT/.pio/build/x4pro-tailscale
 TEST=$CROSSPOINT/.pio/build/x4pro-tailscale-test
 OUT=$BUILD/connection
-SCENARIOS=(off no_key bad_key rejected_key connect cycles catalog catalog_https catalog_large
-  catalog_name catalog_split catalog_silent region rejected_key_pt
-  check check_name check_refused check_no_answer check_no_name check_no_server check_refused_pt expired
+SCENARIOS=(off sign_in sign_in_pt bad_key rejected_key connect cycles catalog catalog_https catalog_large
+  catalog_name catalog_split catalog_silent catalog_blocked catalog_blocked_pt catalog_outside region rejected_key_pt
+  check check_name check_refused check_no_answer check_no_name check_no_server check_refused_pt expired expired_sign_in
   sync_blocked sync_blocked_pt sync_name   sync_login sync sync_pull sync_sleep sync_wake sync_bluetooth cancel no_internet wifi_loss)
 SLOW_SCENARIOS=(many_cycles long_session)
 PARALLEL=${PARALLEL:-3}
@@ -27,7 +27,7 @@ make_card() {  # directory, scenario
   mkdir -p "$card/.crosspoint"
   cp "$ROOT/tests/emulator/wifi.json" "$card/.crosspoint/"
   case $2 in
-    off | no_key | sync_blocked*) ;;
+    off | sign_in* | sync_blocked* | catalog_blocked* | catalog_outside) ;;
     bad_key) echo "this is not a key" >"$card/tailscale-key.txt" ;;
     rejected_key*) printf 'hskey-auth-%012d-%064d\n' 0 0 >"$card/tailscale-key.txt" ;;
     *) "$ROOT/scripts/test_network.sh" key >"$card/tailscale-key.txt" ;;
@@ -55,8 +55,8 @@ make_card() {  # directory, scenario
     check_no_name) use_sync_server "$card" http://unknown.home.example ;;
   esac
   case $2 in
-    off) server=http://10.0.2.2:8085/ ;;
-    catalog) server=http://$server:8085/ ;;
+    off | catalog_outside) server=http://10.0.2.2:8085/ ;;
+    catalog | catalog_blocked*) server=http://$server:8085/ ;;
     catalog_large) server=http://$server:8085/large ;;
     catalog_https) server=https://$server:8086/ ;;
     # By name: from the name server for everything, from the one for a domain, and without an answer
@@ -95,6 +95,20 @@ renew_registration() {  # output directory
   done
 }
 
+# Reads the code on the screen and approves the reader, as its owner would do with a phone.
+approve_sign_in() {  # output directory, python
+  local picture=$1/shots/sign-in.png
+  until [ -s "$picture" ]; do sleep 1; done
+  sleep 1  # The picture may still be on its way to the disk
+  "$ROOT/scripts/test_network.sh" approve "$("$2" "$ROOT/tests/emulator/read_qr.py" "$picture")"
+}
+
+expire_and_approve() {  # output directory, python
+  until grep -qs '\[TS\] Stopped, error=0' "$1/log.txt"; do sleep 1; done
+  "$ROOT/scripts/test_network.sh" expire
+  approve_sign_in "$@"
+}
+
 run_scenario() {
   local name=$1 firmware=$TEST put=() item steps
   local helper= network=()
@@ -104,7 +118,7 @@ run_scenario() {
   steps=${steps%_split}
   steps=${steps%_pt}
   steps=${steps%_bluetooth}
-  case $name in off | no_key | bad_key) firmware=$RELEASE ;; esac
+  case $name in off | bad_key) firmware=$RELEASE ;; esac
   rm -rf "${OUT:?}/$name" "$OUT/$name.card"
   make_card "$OUT/$name.card" "$name"
   [ "$name" != sync_pull ] || put_progress "$name"
@@ -116,6 +130,10 @@ run_scenario() {
     timeout 900 bash -c "$(declare -f renew_registration); ROOT=$ROOT TRANSFER_PORT=$TRANSFER_PORT; renew_registration $OUT/$name" &
     helper=$!
   fi
+  case $name in
+    sign_in*) approve_sign_in "$OUT/$name" "$VENV/bin/python" & helper=$! ;;
+    expired_sign_in) expire_and_approve "$OUT/$name" "$VENV/bin/python" & helper=$! ;;
+  esac
   if env "${network[@]}" "$EINK_QEMU/eink-qemu/cli" run "$firmware" --machine x4pro --wifi --sleep on "${put[@]}" \
     --out "$OUT/$name" --script "$ROOT/tests/emulator/$steps.steps" >"$OUT/$name.log" 2>&1 &&
     { [ "$name" != region ] || "$ROOT/scripts/test_network.sh" relays | grep -qw test5; } &&
@@ -136,7 +154,7 @@ failed=0
 together=()
 for name in "$@"; do
   # Alone, because it ends the registration of the reader that registered last
-  if [ "$name" = expired ]; then run_scenario "$name" || failed=1; else together+=("$name"); fi
+  if [[ $name = expired* ]]; then run_scenario "$name" || failed=1; else together+=("$name"); fi
 done
 set -- "${together[@]}"
 while [ $# -gt 0 ]; do

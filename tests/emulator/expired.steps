@@ -32,11 +32,11 @@ wait-screen
 touch:240,490
 wait-screen
 touch:240,145
-wait-log:\[TS\] Stopped, error=8
+# The code to sign in; go on without it
+wait-log:\[TS\] State 6
 wait-quiet:3
-shot:message
 touch:240,700
-wait-screen
+wait-log:\[TS\] Stopped, error=6
 wait:20
 shot:transfer
 # Held longer: this screen looks for touches only now and then while it serves the page

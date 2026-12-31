@@ -32,5 +32,5 @@ git -C "$sync" fetch -q --depth 1 origin "$SYNC_SERVER_COMMIT"
 git -C "$sync" -c advice.detachedHead=false checkout -q "$SYNC_SERVER_COMMIT"
 (cd "$sync" && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
 
-step "Certificate tool"
-"$VENV/bin/pip" install -q --disable-pip-version-check cryptography==51.0.1
+step "Tools for certificates and QR codes"
+"$VENV/bin/pip" install -q --disable-pip-version-check cryptography==51.0.1 opencv-python-headless==4.12.0.88

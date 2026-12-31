@@ -1,12 +1,12 @@
 # Known risks and limitations
 
-State of 0.7.0, which was not tried on a reader yet. 0.6.0 runs on one, but nothing here was measured on it.
+State of 0.8.0. It runs on one real reader, but nothing here was measured on it.
 
 ## The reader itself
 
 | Risk | Situation | What to do |
 | --- | --- | --- |
-| The reader does not start after an update | Small. 0.7.0 is new. 0.6.0 and earlier versions started on one real X4 Pro, but other units may differ. After three crashes the reader returns to the previous firmware by itself. Some failures escape this, and with locked USB they leave no known way out | Follow [INSTALL_AND_RECOVERY.md](INSTALL_AND_RECOVERY.md), with the official firmware installed first. The safest choice for a locked reader is to wait until someone has tried this version on an unlocked one |
+| The reader does not start after an update | Small. 0.8.0 and earlier versions started on one real X4 Pro, but other units may differ. After three crashes the reader returns to the previous firmware by itself. Some failures escape this, and with locked USB they leave no known way out | Follow [INSTALL_AND_RECOVERY.md](INSTALL_AND_RECOVERY.md), with the official firmware installed first. The safest choice for a locked reader is to wait until someone has tried this version on an unlocked one |
 | Damage to the bootloader or partition table | The installation does not write there, and both are identical to the original's | Never use `erase_flash` or the `firmware.factory.bin` of a build |
 | An update from GitHub is bad | "Check for Updates" replaces the firmware in the other area. The one that made the update stays, and the reader returns to it after three crashes. The official firmware is no longer stored in the reader | Keep the official `.bin` on the SD card: recovery mode installs it |
 | An update stops halfway | The running firmware goes on working, but the other area is incomplete until an update succeeds. Until then there is nothing to return to | Repeat the update soon, on a good Wi-Fi |
@@ -21,8 +21,10 @@ State of 0.7.0, which was not tried on a reader yet. 0.6.0 runs on one, but noth
 | Someone takes the SD card before the first connection | The auth key is plain text until then | Use a key that is not reusable and expires in a day. Create the file just before connecting |
 | Traces of the auth key on the card | The file is overwritten and then deleted. The card's own controller may keep old copies that a computer cannot normally see. If the card refuses the write, only the log says so, and the next connection tries again | The one-time key is worthless after its first use |
 | The reader gives access to the home network | It can reach whatever the tailnet's rules allow | Limit it to the server and port it needs, as in [SECURITY.md](../guidelines/SECURITY.md) |
-| A catalog without the tunnel | If Tailscale fails or is skipped, CrossPoint still sends its request to the `100.x` address over the ordinary network. It includes the catalog's user name and password, if it has them. Sync does not do this since 0.7.0 | Use a password found nowhere else, or an `https` address |
-| The registration in Tailscale expires | After some months the reader cannot connect, and the screen asks for a new key | "Disable key expiry" for the reader in the admin console, or a new key |
+| Someone else scans the QR code | They could add the reader to their own Tailscale account. The reader would then not reach the owner's servers | Do not show the code to others. "Disconnect", and check that the reader is in the admin console |
+| A plugin's server without the tunnel | If Tailscale fails or is skipped, CrossPoint still contacts it over the ordinary network. Sync and catalogs do not do this | Use a password found nowhere else |
+| A public catalog without the tunnel | Its name waits for Tailscale if the reader never saw it while connected | Open it once with Tailscale connected, or turn Tailscale off |
+| The registration in Tailscale expires | After some months the reader cannot connect, and the screen asks to sign in again | "Disable key expiry" for the reader in the admin console |
 
 ### Why the flash is not encrypted
 

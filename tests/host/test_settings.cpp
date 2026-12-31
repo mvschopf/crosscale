@@ -74,21 +74,6 @@ void testRelayRegion() {
   internalStorageFails = false;
 }
 
-void testRememberedServer() {
-  check(rememberedPlace("sync.example") == ServerPlace::Unknown, "knows no server at first");
-  check(rememberPlace("sync.example", ServerPlace::Outside), "saves");
-  check(rememberedPlace("sync.example") == ServerPlace::Outside, "outside the tailnet");
-  check(rememberedPlace("other.example") == ServerPlace::Unknown, "another server is another matter");
-  check(rememberPlace("sync.example", ServerPlace::Tailnet) && rememberedPlace("sync.example") == ServerPlace::Tailnet,
-        "in the tailnet");
-  bytesWritten = 0;
-  check(!rememberPlace("other.example", ServerPlace::Outside), "a full storage is reported");
-  bytesWritten = 1;
-  internalStorageFails = true;
-  check(rememberedPlace("sync.example") == ServerPlace::Unknown, "storage failure reads as unknown");
-  internalStorageFails = false;
-}
-
 void testWipe() {
   std::string secret = "tskey-auth-example-long-enough-to-be-on-the-heap";
   wipe(secret);
@@ -103,7 +88,6 @@ int main() {
   testInvalidFiles();
   testFlags();
   testRelayRegion();
-  testRememberedServer();
   testWipe();
   return finishTests("settings");
 }

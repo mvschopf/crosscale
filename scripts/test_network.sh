@@ -4,11 +4,12 @@
 # a CrossPoint Sync server.
 # Only invented keys exist here. Needs root, because MicroLink's control
 # connection always uses port 80.
-# usage: scripts/test_network.sh start [relay]|key|address|relays|names|sync-api|expire|status|stop
+# usage: scripts/test_network.sh start [relay]|key|address|relays|names|sync-api|expire|approve|status|stop
 #   start relay: the client uses only the relay, as when no direct path exists
 #   relays: the relay region of each reader, as the other devices see it
 #   names: the names that readers asked the test network's name server for
 #   expire: ends the registration of the reader that registered last
+#   approve URL: lets in the reader that shows this address
 #   sync-api PATH [curl options]: a request to the sync server as the test user
 . "$(dirname "$0")/common.sh"
 NET=$BUILD/net
@@ -126,8 +127,12 @@ case "${1:-}" in
   expire)
     hs nodes expire --force -i "$(hs nodes list -o json | python3 -c 'import json,sys; print(max(n["id"] for n in json.load(sys.stdin)))')" >/dev/null
     ;;
+  approve)
+    # The address ends with the identifier of the request
+    hs auth register --auth-id "${2##*/}" --user "$(hs users list -o json | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["name"])')" >/dev/null
+    ;;
   sync-api) shift; sync_api "$@" ;;
   status) ts status; hs nodes list ;;
   stop) stop ;;
-  *) fail "usage: test_network.sh start [relay]|key|address|relays|names|sync-api|expire|status|stop" ;;
+  *) fail "usage: test_network.sh start [relay]|key|address|relays|names|sync-api|expire|approve|status|stop" ;;
 esac

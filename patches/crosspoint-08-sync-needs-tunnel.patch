@@ -1,5 +1,5 @@
 diff --git a/lib/KOReaderSync/KOReaderSyncClient.cpp b/lib/KOReaderSync/KOReaderSyncClient.cpp
-index a454fc7..8572d06 100644
+index a454fc7..f3e81e0 100644
 --- a/lib/KOReaderSync/KOReaderSyncClient.cpp
 +++ b/lib/KOReaderSync/KOReaderSyncClient.cpp
 @@ -2,8 +2,10 @@
@@ -9,7 +9,7 @@ index a454fc7..8572d06 100644
 +#include <I18n.h>
  #include <Logging.h>
  #include <SecureHttpClient.h>
-+#include <SyncGuard.h>
++#include <ServerGuard.h>
  
  #include <string>
  
@@ -69,14 +69,14 @@ index 685ad7c..a1a04b0 100644
  
    /**
 diff --git a/src/sync/SyncEngine.cpp b/src/sync/SyncEngine.cpp
-index 139e5d0..86fa6f5 100644
+index 139e5d0..6fc21e0 100644
 --- a/src/sync/SyncEngine.cpp
 +++ b/src/sync/SyncEngine.cpp
 @@ -3,6 +3,7 @@
  #include <KOReaderCredentialStore.h>
  #include <KOReaderDocumentId.h>
  #include <Logging.h>
-+#include <SyncGuard.h>
++#include <ServerGuard.h>
  
  #include <utility>
  
@@ -94,14 +94,14 @@ index 139e5d0..86fa6f5 100644
    if (!pull.extensionsSynced) return pull;
  
 diff --git a/src/sync/SyncRequest.cpp b/src/sync/SyncRequest.cpp
-index 7021cc0..f0d6f41 100644
+index 7021cc0..1f2402a 100644
 --- a/src/sync/SyncRequest.cpp
 +++ b/src/sync/SyncRequest.cpp
 @@ -5,6 +5,7 @@
  #include <KOReaderCredentialStore.h>
  #include <Logging.h>
  #include <Memory.h>
-+#include <SyncGuard.h>
++#include <ServerGuard.h>
  #include <strings.h>
  
  #include <cstring>

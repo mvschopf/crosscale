@@ -1,13 +1,12 @@
 CROSSCALE
 Tailscale for CrossPoint on the Xteink X4 Pro
 Installation and use
-Version 0.7.0, for CrossPoint 2.1.0. Do not use older versions.
+Version 0.8.0, for CrossPoint 2.1.0. Do not use older versions.
 
 
 BEFORE INSTALLING
 
-Version 0.7.0 was tested in an emulator only. 0.6.0 works on one real reader, as its owner reported on 2026-12-31. Other
-units may differ. If the firmware crashes or freezes three times in a row while starting, the reader returns by itself to the
+Version 0.8.0 works on one real reader, as its owner reported on 2026-12-31. Other units may differ. If the firmware crashes or freezes three times in a row while starting, the reader returns by itself to the
 firmware it had before. This does not catch every failure. With a reader whose USB is locked (some from third-party
 stores), a failure that escapes it may have no way out. Decide with that in mind.
 
@@ -23,15 +22,15 @@ INSTALL (X4 PRO ONLY)
    https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.1.0
 2. Copy both .bin files to the SD card.
 3. On the reader, open Settings > System > "SD Card Firmware Update" and select
-   crosscale-0.7.0-x4pro.bin
+   crosscale-0.8.0-x4pro.bin
 
 
 UPDATE FROM A CROSSCALE BEFORE 0.5.0
 
 1. Install the OFFICIAL 2.1.0 .bin first, with the same menu, and let it start. The Tailscale row disappears.
-2. Then install crosscale-0.7.0-x4pro.bin once.
+2. Then install crosscale-0.8.0-x4pro.bin once.
 
-This keeps the official firmware as the one the reader returns to. No new Tailscale key is needed.
+This keeps the official firmware as the one the reader returns to. There is no need to sign in to Tailscale again.
 
 
 UPDATE FROM 0.5.0 ON
@@ -45,21 +44,24 @@ CrosScale version that made the update. Keep the official .bin on the SD card. I
 
 CONNECT
 
-1. In the Tailscale admin console, create an auth key that is not reusable and expires soon. Never share it.
-   https://login.tailscale.com/admin/settings/keys
-2. Save only the key in a file named tailscale-key.txt in the root of the SD card. The reader erases the file
-   after the first successful connection.
-3. Open Settings > Connectivity > Tailscale, turn it on and select "Connect now".
+1. Open Settings > Connectivity > Tailscale, turn it on and select "Connect now".
+2. Scan the QR code with your phone, sign in to Tailscale and approve the reader. Do not show the code to others.
+3. The reader connects by itself.
 4. Check that the screen shows a 100.x IP address.
 5. In CrossPoint, use your servers' 100.x addresses, or their names if your own DNS server is listed under
    "Nameservers" in the Tailscale admin console. Names ending in .ts.net do not work.
 6. Select "Test connection" on the Tailscale screen. It goes the way to your sync server, or to your first catalog, and
    shows where it stops.
-7. In the Tailscale admin console, open the reader's "..." menu and select "Disable key expiry". Otherwise the reader needs
-   a new key after some months. If you lose the reader, remove it there at once.
+7. In the Tailscale admin console, open the reader's "..." menu and select "Disable key expiry". Otherwise you
+   have to sign in again after some months. If you lose the reader, remove it there at once.
    https://login.tailscale.com/admin/machines
 
-If the screen says that the registration ended, repeat steps 1 to 3 with a new key.
+If the registration ended, select "Connect now" and scan the new code.
+
+Instead of the QR code you can use a key. Create an auth key that is not reusable and expires soon:
+https://login.tailscale.com/admin/settings/keys
+Save only the key in a file named tailscale-key.txt in the root of the SD card, before step 1. Never share it. The reader
+erases the file after the first successful connection.
 
 The row "Relay region" on the Tailscale screen starts as Sao Paulo. On the server, run "tailscale netcheck". If "Nearest
 DERP" is another place, choose that one on the reader. Otherwise it may not reach the server away from its own network.
@@ -76,7 +78,8 @@ SYNC READING PROGRESS (CROSSPOINT SYNC)
 6. To sync by hand: open a book, tap the center of the page, then "..." and "Sync Progress".
 7. To sync whenever the reader sleeps: turn on "Sync On Sleep". It is skipped when the battery is below 20%.
 
-With Tailscale on but not connected, nothing is sent, and the screen says "Not sent: no Tailscale connection".
+With Tailscale on but not connected, nothing is sent, and the screen says "Not sent: no Tailscale connection". Book
+catalogs in your Tailscale network wait in the same way.
 
 
 GO BACK TO THE ORIGINAL
@@ -97,6 +100,6 @@ docs/INSTALL_AND_RECOVERY.md in the zip has every step, and what the automatic r
 
 STATUS
 
-0.7.0 was tested in an emulator only. 0.6.0 works on one real X4 Pro, and 0.4.0 also worked away from home. New in this version:
-sync waits for Tailscale, an expired registration is explained, and "Test connection". CHANGELOG.md in the zip lists the
-changes. If something fails, please report the exact message on the screen.
+0.8.0 works on one real X4 Pro: signing in with the QR code, "Test connection", sync and book downloads. The failure cases,
+such as an expired registration or a catalog held back without Tailscale, were tested in an emulator only. CHANGELOG.md in
+the zip lists the changes. If something fails, please report the exact message on the screen.

@@ -20,9 +20,16 @@ Tailscale 1.104.7 with its relay `derper`, and CrossPoint Sync 0.5.1
 
 ## Last working firmware
 
-0.6.0, on the owner's X4 Pro (reported on 2026-12-31), installed by "Check for Updates" from the real release on GitHub. The new logo,
-sync and the BookOrbit catalog work there. 0.7.0 has not been tried on a reader yet. The ways to update are in
+0.8.0, on the owner's X4 Pro (reported on 2026-12-31): sync, book downloads, and signing in with the QR code and a real Tailscale
+account. The owner has not seen the failure cases there. 0.6.0 was installed on it by "Check for Updates" from the real release on
+GitHub. The ways to update are in
 [INSTALL_AND_RECOVERY.md](../docs/INSTALL_AND_RECOVERY.md).
+
+## Sign-in with a QR code, safer catalogs: 0.8.0 (2026-12-31)
+
+Upstream versions did not change; there is one new patch for CrossPoint.
+
+- [Changes and tests](../reports/0.8.0.md)
 
 ## Safer sync, expired registration, connection test: 0.7.0 (2026-12-31)
 

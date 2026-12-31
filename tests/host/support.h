@@ -21,6 +21,8 @@ struct FakeMicrolink {
   std::atomic<int> sendsWithoutSession{0};  // Datagrams refused before there is a session
   std::atomic<bool> socketFails{false};
   std::atomic<int> nodeKeysForgotten{0};
+  std::atomic<const char*> loginUrl{""};
+  std::atomic<const char*> loginUrlForNewKey{""};  // Becomes loginUrl with a new node key
   std::atomic<microlink_s*> last{nullptr};
   std::atomic<const char*> lastKey{nullptr};  // Stays readable after abandon()
 

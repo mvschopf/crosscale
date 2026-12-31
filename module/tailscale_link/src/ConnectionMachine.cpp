@@ -4,7 +4,7 @@ namespace tailscale {
 
 bool ConnectionMachine::active() const {
   return current.state == ConnectionState::Connecting || current.state == ConnectionState::Connected ||
-         current.state == ConnectionState::Reconnecting;
+         current.state == ConnectionState::Reconnecting || current.state == ConnectionState::WaitingForSignIn;
 }
 
 bool ConnectionMachine::begin() {
@@ -21,6 +21,7 @@ void ConnectionMachine::linkChanged(const LinkState link, const uint32_t address
     case LinkState::Connecting:
       // MicroLink passes through its connecting states again after a drop.
       if (current.state == ConnectionState::Connected) current.state = ConnectionState::Reconnecting;
+      if (current.state == ConnectionState::WaitingForSignIn) current.state = ConnectionState::Connecting;
       current.address = 0;
       break;
     case LinkState::Connected:
@@ -34,10 +35,15 @@ void ConnectionMachine::linkChanged(const LinkState link, const uint32_t address
       current.address = 0;
       break;
     case LinkState::KeyRejected:
-      fail(ConnectionError::KeyRejected);
+      fail(current.state == ConnectionState::WaitingForSignIn ? ConnectionError::SignInFailed
+                                                              : ConnectionError::KeyRejected);
       break;
     case LinkState::LoginRequired:
       fail(ConnectionError::RegistrationExpired);
+      break;
+    case LinkState::LoginOffered:
+      current.state = ConnectionState::WaitingForSignIn;
+      current.address = 0;
       break;
     case LinkState::Failed:
       fail(ConnectionError::LinkFailed);

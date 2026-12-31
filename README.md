@@ -11,7 +11,7 @@ Your own book server on your e-reader, wherever there is Wi-Fi.<br>
 </p>
 
 <p align="center">
-  <img src="docs/images/tailscale.png" alt="Tailscale screen: connected, with an address in the private network" width="24%">
+  <img src="docs/images/sign-in.png" alt="Sign in to Tailscale: a QR code to scan with a phone" width="24%">
   <img src="docs/images/test-connection.png" alt="Test connection screen: Wi-Fi, Tailscale, address and server are OK" width="24%">
   <img src="docs/images/catalog.png" alt="A book catalog opened through Tailscale" width="24%">
   <img src="docs/images/sleep.png" alt="Sleep screen with the CrosScale logo" width="24%">
@@ -23,6 +23,7 @@ Your own book server on your e-reader, wherever there is Wi-Fi.<br>
 Tailscale is a private network between your own devices. With it on the reader, CrossPoint's network features reach a
 server at home from any Wi-Fi, without opening it to the internet:
 
+- **No typing:** scan a QR code with your phone, and approve the reader in your Tailscale account.
 - **Reading progress:** CrossPoint Sync or a KOReader sync server, by hand or whenever the reader sleeps.
 - **Books:** OPDS catalogs such as BookOrbit's, with downloads.
 - **Only when needed:** the connection starts with Wi-Fi and ends with it. Nothing runs while you read.
@@ -51,14 +52,13 @@ You need an **Xteink X4 Pro** with the official CrossPoint 2.1.0, a Tailscale ac
    and the official X4 Pro `.bin` from [CrossPoint 2.1.0](https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.1.0),
    which is your way back. Copy both to the SD card.
 3. **Install** it on the reader: Settings > System > "SD Card Firmware Update".
-4. **Create a key** in the [Tailscale admin console](https://login.tailscale.com/admin/settings/keys): not reusable, with a short
-   expiry. Save it as the only text in a file named `tailscale-key.txt` in the root of the SD card. Never share it.
-5. **Connect:** Settings > Connectivity > Tailscale. Turn it on and select "Connect now". The reader then erases the key file.
+4. **Connect:** Settings > Connectivity > Tailscale. Turn it on and select "Connect now".
+5. **Sign in:** scan the QR code on the screen with your phone, and approve the reader in your Tailscale account.
 6. **Add your server** in CrossPoint, by its `100.x` address or by a name that your own DNS server knows.
 7. **Try it:** "Test connection", on the same Tailscale screen, goes the way to your server and shows where it stops.
 
 To stay registered, open the reader's "..." menu [in the admin console](https://login.tailscale.com/admin/machines) and select
-"Disable key expiry". Otherwise Tailscale asks for a new key after some months. If you lose the reader, remove it there at once.
+"Disable key expiry". Otherwise you have to sign in again after some months. If you lose the reader, remove it there at once.
 
 To return to the original, install the official `.bin` in the same way.
 
@@ -66,7 +66,11 @@ To return to the original, install the official `.bin` in the same way.
 
 - **Sync:** open Settings > Connectivity > CrossPoint Sync and set the sync server URL to `http://100.x.x.x:port`, with the user
   name and password of that server. "Authenticate" tests it. With a book open, "Sync Progress" in the menu syncs by hand.
-- **Without a connection, nothing is sent.** If Tailscale is on but not connected, sync to a server in Tailscale waits.
+- **Without a connection, nothing is sent.** If Tailscale is on but not connected, sync and catalogs in your Tailscale network
+  wait, and the screen says why. A public catalog still opens, if the reader has opened it once with Tailscale connected.
+- **A key instead of the QR code:** create an auth key in the
+  [admin console](https://login.tailscale.com/admin/settings/keys), not reusable and with a short expiry. Save it as the only text
+  in `tailscale-key.txt` in the root of the SD card, then select "Connect now". The reader erases the file after it connects.
 - **Relay region:** this row must show the region of your server: "Nearest DERP" in the output of `tailscale netcheck` there.
   It starts as Sao Paulo. The limits in [ARCHITECTURE.md](guidelines/ARCHITECTURE.md) explain why.
 - **Names:** a DNS server under "Nameservers" in the admin console must know them. MagicDNS names (`*.ts.net`) do not work.
@@ -74,8 +78,10 @@ To return to the original, install the official `.bin` in the same way.
 
 ## Status
 
-Version 0.7.0 was tested in an emulator only. On one real X4 Pro, its owner reported that 0.6.0 works, installed by "Check for
-Updates", with sync and a BookOrbit catalog. 0.4.0 also worked there away from home. Other readers are not supported yet.
+Version 0.8.0 works on one real X4 Pro, as its owner reported: signing in with the QR code and a real Tailscale account,
+"Test connection", sync and book downloads. The failure cases, such as an expired registration or a catalog held back without
+the tunnel, were tested in an emulator only. 0.6.0 was installed on that reader by "Check for Updates", and 0.4.0 also worked
+there away from home. Other readers are not supported yet.
 [guidelines/VERSIONS.md](guidelines/VERSIONS.md) records what was built and tested.
 
 This is an independent project. It is not affiliated with Tailscale Inc., Xteink, CrossPoint or MicroLink.

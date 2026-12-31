@@ -137,6 +137,69 @@ void testExpiredRegistration(TailscaleConnection& c) {
   check(waitFor(c, ConnectionState::Off), "off");
 }
 
+constexpr auto ALLOWED = TailscaleConnection::SignIn::Allowed;
+constexpr char LOGIN_URL[] = "https://login.example/a/1234";
+
+bool signIn(TailscaleConnection& c) {
+  constexpr int ATTEMPTS = 2000;
+  for (int i = 0; i < ATTEMPTS; ++i) {
+    if (c.connect(ALLOWED)) return true;
+    vTaskDelay(1);
+  }
+  return false;
+}
+
+void testSignIn(TailscaleConnection& c) {
+  reset(KeyFile::Missing, false);
+  fake.state = ML_STATE_NEEDS_LOGIN;
+  fake.loginUrl = LOGIN_URL;
+  check(signIn(c) && waitFor(c, ConnectionState::WaitingForSignIn), "waits for the owner");
+  check(c.signInUrl() == LOGIN_URL && *fake.lastKey == '\0', "with the address, and without a key");
+  // MicroLink keeps its state for a moment after the owner has signed in.
+  fake.loginUrl = "";
+  check(waitFor(c, ConnectionState::Connecting) && fake.nodeKeysForgotten == 0, "goes on without another device key");
+  fake.state = ML_STATE_CONNECTED;
+  check(waitFor(c, ConnectionState::Connected), "connects");
+  vTaskDelay(10);
+  check(known == Registration::Registered, "registered");
+  c.disconnect();
+  check(waitFor(c, ConnectionState::Off) && c.signInUrl().empty(), "off, and the address is gone");
+}
+
+void testSignInEndsWithoutTheOwner(TailscaleConnection& c) {
+  reset(KeyFile::Missing, false);
+  fake.state = ML_STATE_NEEDS_LOGIN;
+  fake.loginUrl = LOGIN_URL;
+  check(signIn(c) && waitFor(c, ConnectionState::WaitingForSignIn), "waits");
+  c.cancel();
+  check(waitFor(c, ConnectionState::Failed) && c.status().error == ConnectionError::Cancelled, "the user left");
+  check(signIn(c) && waitFor(c, ConnectionState::WaitingForSignIn), "waits again");
+  fake.state = ML_STATE_AUTH_FAILED;
+  check(waitFor(c, ConnectionState::Failed) && c.status().error == ConnectionError::SignInFailed, "the server refused");
+  check(c.signInUrl().empty() && fake.liveHandles == 0, "nothing left");
+}
+
+void testSignInAfterExpiry(TailscaleConnection& c) {
+  reset(KeyFile::Missing, true);
+  fake.state = ML_STATE_NEEDS_LOGIN;
+  fake.loginUrlForNewKey = LOGIN_URL;
+  check(signIn(c), "starts with the registration it has");
+  check(waitFor(c, ConnectionState::WaitingForSignIn), "asks to sign in when it has expired");
+  check(fake.nodeKeysForgotten == 1 && known == Registration::None, "with a new device key");
+  c.disconnect();
+  check(waitFor(c, ConnectionState::Off) && fake.liveHandles == 0, "off");
+
+  reset(KeyFile::Missing, true);
+  fake.state = ML_STATE_NEEDS_LOGIN;
+  check(signIn(c) && waitFor(c, ConnectionState::Failed) && fake.nodeKeysForgotten == 1, "does not renew for ever");
+
+  reset(KeyFile::Missing, true);
+  fake.state = ML_STATE_NEEDS_LOGIN;
+  fake.loginUrl = LOGIN_URL;
+  expectFailure(c, ConnectionError::RegistrationExpired, "without a screen there is nobody to sign in");
+  check(c.signInUrl().empty(), "and no address");
+}
+
 // Version 0.2.1 went on connecting after the user left the connect screen.
 void testCancel(TailscaleConnection& c) {
   reset(KeyFile::Missing, true);
@@ -192,6 +255,9 @@ int main() {
   testCycles(c);
   testFailures(c);
   testExpiredRegistration(c);
+  testSignIn(c);
+  testSignInEndsWithoutTheOwner(c);
+  testSignInAfterExpiry(c);
   testCancel(c);
   testMicrolinkNeverStops(c);
   vTaskDelay(50);  // Let the last worker thread end

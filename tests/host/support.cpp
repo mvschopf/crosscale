@@ -21,6 +21,8 @@ void FakeMicrolink::reset() {
   sendsWithoutSession = 0;
   socketFails = false;
   nodeKeysForgotten = 0;
+  loginUrl = "";
+  loginUrlForNewKey = "";
   resolver = 0;
   resolverInUse = 0;
 }
@@ -47,6 +49,7 @@ microlink_t* microlink_init(const microlink_config_t* config) {
 esp_err_t microlink_forget_node_key() {
   check(fake.liveHandles == 0, "the node key changes only while MicroLink is off");
   ++fake.nodeKeysForgotten;
+  fake.loginUrl = fake.loginUrlForNewKey.load();
   return ESP_OK;
 }
 esp_err_t microlink_start(microlink_t*) { return fake.startResult; }
@@ -60,6 +63,14 @@ void microlink_destroy(microlink_t* handle) {
   delete handle;
 }
 microlink_state_t microlink_get_state(const microlink_t*) { return fake.state; }
+esp_err_t microlink_get_auth_url(microlink_t*, char* buffer, const size_t size) {
+  const std::string url = fake.loginUrl.load();
+  if (url.empty()) return ESP_FAIL;
+  check(size > url.size(), "room for the address");
+  url.copy(buffer, size);
+  buffer[url.size()] = '\0';
+  return ESP_OK;
+}
 uint32_t microlink_get_vpn_ip(const microlink_t*) { return 0x64400001; }  // 100.64.0.1
 
 int microlink_get_peer_count(const microlink_t*) { return fake.peers; }
