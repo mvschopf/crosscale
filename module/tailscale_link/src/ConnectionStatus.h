@@ -31,6 +31,11 @@ struct ConnectionStatus {
   ConnectionState state = ConnectionState::Off;
   ConnectionError error = ConnectionError::None;
   uint32_t address = 0;  // Tailnet IPv4 in host byte order; 0 unless connected
+
+  // Nothing of the tunnel is left. After StopFailed MicroLink may still be running.
+  bool tunnelEnded() const {
+    return state == ConnectionState::Off || (state == ConnectionState::Failed && error != ConnectionError::StopFailed);
+  }
 };
 
 inline bool operator==(const ConnectionStatus& a, const ConnectionStatus& b) {

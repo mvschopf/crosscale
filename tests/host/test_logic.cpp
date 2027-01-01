@@ -90,9 +90,23 @@ void testStopFailed() {
   check(!m.begin() && is(m, ConnectionState::Failed, ConnectionError::StopFailed), "final until a restart");
 }
 
+// The reader's web page is served only after this.
+void testTunnelEnded() {
+  for (const ConnectionState state :
+       {ConnectionState::Connecting, ConnectionState::Connected, ConnectionState::Reconnecting,
+        ConnectionState::Stopping, ConnectionState::WaitingForSignIn}) {
+    check(!ConnectionStatus{state, ConnectionError::None, 0}.tunnelEnded(), "a tunnel may still be there");
+  }
+  check(ConnectionStatus{}.tunnelEnded(), "off");
+  check(ConnectionStatus{ConnectionState::Failed, ConnectionError::Cancelled, 0}.tunnelEnded(), "over after an error");
+  check(!ConnectionStatus{ConnectionState::Failed, ConnectionError::StopFailed, 0}.tunnelEnded(),
+        "MicroLink may still be running");
+}
+
 }  // namespace
 
 int main() {
+  testTunnelEnded();
   testNormalLife();
   testErrors();
   testStopFailed();

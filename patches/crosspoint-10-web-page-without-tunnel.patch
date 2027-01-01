@@ -1,0 +1,48 @@
+diff --git a/src/activities/network/CalibreConnectActivity.cpp b/src/activities/network/CalibreConnectActivity.cpp
+index 493e331..77770f6 100644
+--- a/src/activities/network/CalibreConnectActivity.cpp
++++ b/src/activities/network/CalibreConnectActivity.cpp
+@@ -33,7 +33,7 @@ void CalibreConnectActivity::onEnter() {
+   exitRequested = false;
+ 
+   if (WiFi.status() != WL_CONNECTED) {
+-    startActivityForResult(std::make_unique<WifiSelectionActivity>(renderer, mappedInput),
++    startActivityForResult(std::make_unique<WifiSelectionActivity>(renderer, mappedInput, true, false),
+                            [this](const ActivityResult& result) {
+                              if (!result.isCancelled) {
+                                const auto& wifi = std::get<WifiResult>(result.data);
+diff --git a/src/activities/network/CrossPointWebServerActivity.cpp b/src/activities/network/CrossPointWebServerActivity.cpp
+index 2478767..7287620 100644
+--- a/src/activities/network/CrossPointWebServerActivity.cpp
++++ b/src/activities/network/CrossPointWebServerActivity.cpp
+@@ -206,7 +206,7 @@ void CrossPointWebServerActivity::onNetworkModeSelected(const NetworkMode mode)
+ 
+     state = WebServerActivityState::WIFI_SELECTION;
+     LOG_DBG("WEBACT", "Launching WifiSelectionActivity...");
+-    startActivityForResult(std::make_unique<WifiSelectionActivity>(renderer, mappedInput),
++    startActivityForResult(std::make_unique<WifiSelectionActivity>(renderer, mappedInput, true, false),
+                            [this](const ActivityResult& result) {
+                              if (!result.isCancelled) {
+                                const auto& wifi = std::get<WifiResult>(result.data);
+diff --git a/src/network/CrossPointWebServer.cpp b/src/network/CrossPointWebServer.cpp
+index dbbd31b..255ac28 100644
+--- a/src/network/CrossPointWebServer.cpp
++++ b/src/network/CrossPointWebServer.cpp
+@@ -61,6 +61,7 @@
+ #include "html/js/epub_optimizerJs.generated.h"
+ #include "html/js/jszip_minJs.generated.h"
+ #include "html/js/plugin_hostJs.generated.h"
++#include "tailscale/TailscaleScreens.h"
+ #include "updates/CrosscaleVersion.h"
+ #include "util/BookCacheUtils.h"
+ #include "util/DictionaryRegistry.h"
+@@ -388,6 +389,9 @@ void CrossPointWebServer::begin(GfxRenderer& renderer) {
+     return;
+   }
+ 
++  // The page has no password, so it must never run beside the way into the tailnet.
++  if (!tailscale::endTunnel()) return;
++
+   {
+     RenderLock lock;
+     // Any transfer route can replace or delete a file that a loaded font reads.

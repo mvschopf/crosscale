@@ -20,6 +20,10 @@ void openSettingsScreen(Activity& owner, GfxRenderer& renderer, MappedInputManag
 // time. Does nothing when Tailscale is off.
 void connectBeforeSleep();
 
+// Asked before the reader serves its web page: ends a tunnel that is still there.
+// Blocks for a limited time. Returns false if the tunnel did not end.
+bool endTunnel();
+
 // Text for a status, shared by the screens.
 const char* statusText(bool enabled);
 const char* errorText();

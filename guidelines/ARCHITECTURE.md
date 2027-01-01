@@ -58,7 +58,8 @@ CrossPoint restarts the reader when a network screen closes, so a tunnel cannot 
 therefore a saved on/off setting:
 
 1. A CrossPoint feature opens the Wi-Fi screen, which joins a network.
-2. If Tailscale is on, our connection screen opens and waits up to 30 seconds, or 10 minutes while it shows the QR code to sign in. The user can skip it. A failure
+2. If Tailscale is on, our connection screen opens and waits up to 30 seconds, or 10 minutes while it shows the QR code to sign in.
+   File Transfer and Calibre (decision 28) and "Check for Updates" do not open it. The user can skip it. A failure
    shows its reason and the feature continues without Tailscale, except requests to the tailnet (decision 24). Leaving the screen without a connection cancels the attempt.
 3. The feature runs. When it closes, CrossPoint's own restart ends Wi-Fi and the tunnel.
 
@@ -201,6 +202,13 @@ from ESP-IDF's menuconfig, which this prebuilt core does not offer;
     - MicroLink keeps its login state for a moment after the owner has signed in, but already without the address. An expired
       registration looks the same. `MicrolinkAdapter` tells them apart by whether there was an address before.
     - The key file remains, for tailnets with tagged keys and for readers that are set up without a phone.
+28. **The reader's web page never runs beside the tunnel** (since 0.8.1). CrossPoint's page has no password, and with plugins on it
+    sends requests to any address for whoever asks. Until 0.8.0 the Wi-Fi screen connected Tailscale before it too.
+    - File Transfer and Calibre now decline the tunnel in the Wi-Fi screen. `CrossPointWebServer::begin()` also ends one that is still
+      there, and does not start if it cannot: after a failed time sync for a borrowed book, CrossPoint does not restart.
+    - Plugins being off was no protection, because the page accepted a new `settings.json`. CrossPoint leaves that file open on purpose
+      and has a test for it; patch 11 changes both. The key file is closed too, as it now stays on the card while the page is open.
+    - The page can no longer be opened from the tailnet. Nobody had asked for that, and it was never tested.
 
 ## Limits
 

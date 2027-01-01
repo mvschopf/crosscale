@@ -47,4 +47,6 @@ without "stopping a download that lost the tunnel" ServerGuard.cpp \
   's/!isEnabled() || tunnelIsUp()/true/' guard ServerGuard.cpp ServerAddress.cpp
 without "the end of a sign-in, which looks like an expired registration" MicrolinkAdapter.cpp \
   's/return loginOffered ? LinkState::Connecting : /return /' connection "${connection[@]}"
+without "a stuck MicroLink, beside which the web page must not start" ConnectionStatus.h \
+  's/ && error != ConnectionError::StopFailed//' logic ConnectionMachine.cpp AuthKey.cpp
 exit "$failed"

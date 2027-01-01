@@ -1,0 +1,37 @@
+diff --git a/src/network/ProtectedPaths.h b/src/network/ProtectedPaths.h
+index 5c7d77b..43f24fb 100644
+--- a/src/network/ProtectedPaths.h
++++ b/src/network/ProtectedPaths.h
+@@ -12,8 +12,10 @@
+ // match, so the stores' temp/backup siblings are covered too.
+ namespace protectedpaths {
+ 
++// settings.json can turn plugins on, and plugins can reach whatever the tunnel does.
+ inline constexpr const char* SENSITIVE_FILES[] = {"/.crosspoint/wifi.json", "/.crosspoint/opds.json",
+-                                                  "/.crosspoint/koreader.json"};
++                                                  "/.crosspoint/koreader.json", "/tailscale-key.txt",
++                                                  "/.crosspoint/settings.json"};
+ 
+ // SdFat also opens a name by its generated 8.3 alias (".crosspoint" is
+ // CROSSP~1), which no spelling check can map back to the long name.
+diff --git a/test/protected_paths/ProtectedPathsTest.cpp b/test/protected_paths/ProtectedPathsTest.cpp
+index 687b7fa..9bdd6ab 100644
+--- a/test/protected_paths/ProtectedPathsTest.cpp
++++ b/test/protected_paths/ProtectedPathsTest.cpp
+@@ -10,6 +10,8 @@ TEST(ProtectedPaths, CredentialStoresAreSensitive) {
+   EXPECT_TRUE(isSensitivePath("/.crosspoint/opds.json"));
+   EXPECT_TRUE(isSensitivePath("/.crosspoint/koreader.json"));
+   EXPECT_TRUE(isSensitivePath("/.crosspoint/wifi.json.tmp"));
++  EXPECT_TRUE(isSensitivePath("/.crosspoint/settings.json"));  // It can turn plugins on
++  EXPECT_TRUE(isSensitivePath("/tailscale-key.txt"));
+   EXPECT_TRUE(isSensitivePath("/.CrossPoint/WIFI.json"));
+ }
+ 
+@@ -34,7 +36,6 @@ TEST(ProtectedPaths, NamesSdFatWouldTrimOrAliasStillMatch) {
+ }
+ 
+ TEST(ProtectedPaths, EverythingElseStaysReachable) {
+-  EXPECT_FALSE(isSensitivePath("/.crosspoint/settings.json"));
+   EXPECT_FALSE(isSensitivePath("/.crosspoint/library.idx"));
+   EXPECT_FALSE(isSensitivePath("/.crosspoint/month-wallpaper.json"));
+   EXPECT_FALSE(isSensitivePath("/.fonts/Noto/Noto_14.cpfont"));

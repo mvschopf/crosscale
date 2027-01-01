@@ -23,7 +23,11 @@
   their own, so do not show it to others. It is never written to the log, and is forgotten when the connection ends.
 - With Tailscale on, sync and catalog requests to a server in the tailnet leave only through the tunnel (sync since 0.7.0, catalogs
   since 0.8.0, decision 24 in [ARCHITECTURE.md](ARCHITECTURE.md)). They can include a password, or a hash that is enough to sign in.
-- This does not cover plugins, nor anything while Tailscale is off. Use passwords for these servers that are not used anywhere else.
+- The reader's own web page (File Transfer and Calibre) has no password, so it never runs beside the tunnel (since 0.8.1, decision 28).
+  Every new screen that serves the network must go through `CrossPointWebServer::begin()` or call `endTunnel()` itself.
+- `settings.json` and `tailscale-key.txt` cannot be read or written through that page or by a plugin.
+- A plugin can still use the tunnel while sync or a catalog has it open. Keep plugins off unless they are needed.
+- The guard for sync and catalogs does not cover plugins, nor anything while Tailscale is off. Use passwords for these servers that are not used anywhere else.
 
 ## When the registration expires
 

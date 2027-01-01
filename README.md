@@ -78,7 +78,8 @@ To return to the original, install the official `.bin` in the same way.
 
 ## Status
 
-Version 0.8.0 works on one real X4 Pro, as its owner reported: signing in with the QR code and a real Tailscale account,
+Version 0.8.1 fixes a security problem of all earlier versions, described in [CHANGELOG.md](CHANGELOG.md). It was tested in an emulator
+only. 0.8.0 works on one real X4 Pro, as its owner reported: signing in with the QR code and a real Tailscale account,
 "Test connection", sync and book downloads. The failure cases, such as an expired registration or a catalog held back without
 the tunnel, were tested in an emulator only. 0.6.0 was installed on that reader by "Check for Updates", and 0.4.0 also worked
 there away from home. Other readers are not supported yet.

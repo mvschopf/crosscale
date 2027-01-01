@@ -1,0 +1,31 @@
+# File Transfer serves a page without a password, with plugins on, so it must not have the
+# tunnel. scripts/test_connection.sh plays the stranger on the same Wi-Fi meanwhile.
+timeout:240
+ready
+# Settings, Connectivity, Tailscale, on, "Connect now": the reader is registered
+touch:240,634
+wait-screen
+touch:240,530
+wait-screen
+touch:240,200
+wait-screen
+touch:240,138
+wait-screen
+touch:240,386
+wait-log:\[TS\] State 2
+wait-quiet:3
+# Back to the home screen, which restarts the reader
+touch:30,62
+wait-log:ESP-ROM
+ready
+touch:30,62
+wait-screen
+touch:30,62
+wait-screen
+# File Transfer, Join a Network
+touch:240,562
+wait-screen
+touch:240,145
+wait:75
+shot:transfer
+expect-no-log:Guru Meditation

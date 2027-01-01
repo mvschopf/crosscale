@@ -19,7 +19,8 @@ namespace tailscale {
 namespace {
 // MicroLink may wait 15 s for its relay, and the peers may take 8 s more.
 constexpr unsigned long SLEEP_TIMEOUT_MS = 30000;
-constexpr unsigned long SLEEP_POLL_MS = 100;
+constexpr unsigned long STOP_TIMEOUT_MS = 4000;  // Below the 5 s of the task watchdog
+constexpr unsigned long POLL_MS = 100;
 }  // namespace
 
 bool openConnectScreen(Activity& owner, GfxRenderer& renderer, MappedInputManager& input, ActivityResultHandler next) {
@@ -46,12 +47,25 @@ void connectBeforeSleep() {
   if (!isEnabled() || !connection().connect()) return;
   const unsigned long startedAt = millis();
   while (connection().status().state == ConnectionState::Connecting && millis() - startedAt < SLEEP_TIMEOUT_MS) {
-    delay(SLEEP_POLL_MS);
+    delay(POLL_MS);
   }
   if (connection().status().state == ConnectionState::Connected) return;
   LOG_INF("TS", "No tunnel before sleep");
   // The SD card is about to be stopped, so do not leave the worker using it.
   connection().disconnect();
+}
+
+bool endTunnel() {
+  const unsigned long startedAt = millis();
+  if (!connection().status().tunnelEnded()) connection().disconnect();
+  while (!connection().status().tunnelEnded()) {
+    if (millis() - startedAt > STOP_TIMEOUT_MS) {
+      LOG_ERR("TS", "The tunnel did not end");
+      return false;
+    }
+    delay(POLL_MS);
+  }
+  return true;
 }
 
 const char* statusText(const bool enabled) {

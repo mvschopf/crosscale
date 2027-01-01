@@ -44,7 +44,7 @@ index fd24e90..8a88c5e 100644
    // Whether to attempt auto-connect on entry
    const bool allowAutoConnect;
  
-+  // False for a function that only uses the internet.
++  // False for a function that only uses the internet or serves the local network.
 +  const bool allowTailscale;
 +
    // Whether we are attempting to auto-connect or auto-scan saved networks.

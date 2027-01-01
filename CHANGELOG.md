@@ -3,6 +3,18 @@
 What changed in each version, for the people who use it. The newest is first, and the list starts with 0.6.0.
 The [reports](reports/) have the earlier versions, the tests and the technical details.
 
+## 0.8.1 - 2026-12-31
+
+Security fix: File Transfer no longer connects to your Tailscale network. Please update.
+
+- Fixed in all earlier versions: with Tailscale on, opening File Transfer or Calibre also connected the reader to Tailscale. The
+  page has no password, so somebody on the same Wi-Fi could turn plugins on and use the reader to reach servers in your
+  Tailscale network.
+- Until you update, turn Tailscale off before you open File Transfer or Calibre. Keeping plugins off is not enough.
+- The settings file and the Tailscale key file can no longer be read or changed over Wi-Fi.
+- Sending books over the same Wi-Fi works as before. The page can no longer be opened from elsewhere through Tailscale.
+- With plugins on, somebody on the same Wi-Fi can still install one while File Transfer is open. Use only Wi-Fi that you trust.
+
 ## 0.8.0 - 2026-12-31
 
 Sign in to Tailscale by scanning a QR code, and safer book catalogs.

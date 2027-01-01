@@ -1,12 +1,12 @@
 # Known risks and limitations
 
-State of 0.8.0. It runs on one real reader, but nothing here was measured on it.
+State of 0.8.1, which was not tried on a reader yet. 0.8.0 runs on one, but nothing here was measured on it.
 
 ## The reader itself
 
 | Risk | Situation | What to do |
 | --- | --- | --- |
-| The reader does not start after an update | Small. 0.8.0 and earlier versions started on one real X4 Pro, but other units may differ. After three crashes the reader returns to the previous firmware by itself. Some failures escape this, and with locked USB they leave no known way out | Follow [INSTALL_AND_RECOVERY.md](INSTALL_AND_RECOVERY.md), with the official firmware installed first. The safest choice for a locked reader is to wait until someone has tried this version on an unlocked one |
+| The reader does not start after an update | Small. 0.8.1 is new. 0.8.0 and earlier versions started on one real X4 Pro, but other units may differ. After three crashes the reader returns to the previous firmware by itself. Some failures escape this, and with locked USB they leave no known way out | Follow [INSTALL_AND_RECOVERY.md](INSTALL_AND_RECOVERY.md), with the official firmware installed first. The safest choice for a locked reader is to wait until someone has tried this version on an unlocked one |
 | Damage to the bootloader or partition table | The installation does not write there, and both are identical to the original's | Never use `erase_flash` or the `firmware.factory.bin` of a build |
 | An update from GitHub is bad | "Check for Updates" replaces the firmware in the other area. The one that made the update stays, and the reader returns to it after three crashes. The official firmware is no longer stored in the reader | Keep the official `.bin` on the SD card: recovery mode installs it |
 | An update stops halfway | The running firmware goes on working, but the other area is incomplete until an update succeeds. Until then there is nothing to return to | Repeat the update soon, on a good Wi-Fi |
@@ -22,6 +22,8 @@ State of 0.8.0. It runs on one real reader, but nothing here was measured on it.
 | Traces of the auth key on the card | The file is overwritten and then deleted. The card's own controller may keep old copies that a computer cannot normally see. If the card refuses the write, only the log says so, and the next connection tries again | The one-time key is worthless after its first use |
 | The reader gives access to the home network | It can reach whatever the tailnet's rules allow | Limit it to the server and port it needs, as in [SECURITY.md](../guidelines/SECURITY.md) |
 | Someone else scans the QR code | They could add the reader to their own Tailscale account. The reader would then not reach the owner's servers | Do not show the code to others. "Disconnect", and check that the reader is in the admin console |
+| Before 0.8.1: a stranger on the same Wi-Fi reaches the tailnet | With Tailscale on, File Transfer and Calibre also opened the tunnel. Their page has no password. Somebody on the Wi-Fi could upload a settings file that turns plugins on, and then send requests through the reader to any server it reaches. This was reproduced in the emulator with 0.8.0 | Update. Until then turn Tailscale off before opening these screens. Keeping plugins off is not enough |
+| A plugin that somebody else installed | With plugins on, anybody on the same Wi-Fi can install one while File Transfer is open, because the page has no password. It can act later, while sync or a catalog uses the tunnel | Keep plugins off. If you use them, open File Transfer only on a Wi-Fi that you trust |
 | A plugin's server without the tunnel | If Tailscale fails or is skipped, CrossPoint still contacts it over the ordinary network. Sync and catalogs do not do this | Use a password found nowhere else |
 | A public catalog without the tunnel | Its name waits for Tailscale if the reader never saw it while connected | Open it once with Tailscale connected, or turn Tailscale off |
 | The registration in Tailscale expires | After some months the reader cannot connect, and the screen asks to sign in again | "Disable key expiry" for the reader in the admin console |
