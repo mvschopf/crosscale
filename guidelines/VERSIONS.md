@@ -20,9 +20,10 @@ Tailscale 1.104.7 with its relay `derper`, and CrossPoint Sync 0.5.1
 
 ## Last working firmware
 
-0.8.0, on the owner's X4 Pro (reported on 2026-12-31): sync, book downloads, and signing in with the QR code and a real Tailscale
+0.8.1, on the owner's X4 Pro (reported on 2026-12-31). Asked to send a book by File Transfer, sync and open BookOrbit, the owner
+answered that everything worked. 0.8.0 before it: sync, book downloads, and signing in with the QR code and a real Tailscale
 account. The owner has not seen the failure cases there. 0.6.0 was installed on it by "Check for Updates" from the real release on
-GitHub. 0.8.1 has not been tried on a reader yet. The ways to update are in
+GitHub. The ways to update are in
 [INSTALL_AND_RECOVERY.md](../docs/INSTALL_AND_RECOVERY.md).
 
 ## File Transfer without the tunnel: 0.8.1 (2026-12-31)

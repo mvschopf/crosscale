@@ -10,8 +10,8 @@ CrosScale is a minimal Tailscale client inside CrossPoint 2.1.0 for the Xteink X
 It connects, disconnects, shows the state and the IP address, and lets CrossPoint's network features reach the
 owner's tailnet. Nothing else is in scope.
 
-0.8.1 is tested in an emulator only, against a private Headscale server. 0.8.0 works on one
-real reader, with Tailscale's own servers, as its owner reported. Failure cases: emulator only.
+0.8.1 is tested in an emulator, against a private Headscale server, and works on one real
+reader, with Tailscale's own servers, as its owner reported. Failure cases: emulator only.
 
 Files delivered (this one and the instructions are also in the zip):
   crosscale.zip                          source, patches, scripts, tests, documentation
@@ -163,9 +163,10 @@ Tested on a real X4 Pro by the owner:
   - 0.7.0: asked to try "Test connection", sync and BookOrbit, the owner answered that everything works.
   - 0.8.0: sync and book downloads. Then the owner removed the reader from the tailnet and signed in again with the QR code
     and a real Tailscale account, and answered that all of it worked. The owner has not seen the failure cases there.
+  - 0.8.1: asked to send a book by File Transfer, sync and open BookOrbit, the owner answered that everything worked.
 
 Not tested:
-  - 0.8.1 on a real reader
+  - on a real reader: the Calibre screen, and the attack that 0.8.1 prevents
   - on a real reader: an expired registration, sync or a catalog held back without the tunnel, and the automatic return
   - Tailscale's own relays in regions other than Sao Paulo
   - KOReader's own sync server

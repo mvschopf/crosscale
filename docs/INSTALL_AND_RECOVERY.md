@@ -129,5 +129,5 @@ The official firmware does not have this protection. Once the reader is back the
 The reports for [0.2.2](../reports/0.2.2-tests.md), [0.2.3](../reports/0.2.3.md), [0.3.0](../reports/0.3.0.md), [0.4.0](../reports/0.4.0.md),
 [0.5.0](../reports/0.5.0.md), [0.6.0](../reports/0.6.0.md), [0.7.0](../reports/0.7.0.md),
 [0.8.0](../reports/0.8.0.md) and [0.8.1](../reports/0.8.1.md) have the results. On a real reader, only the
-installation of 0.2.2, 0.2.3, 0.3.0 and 0.4.0 from the SD card is confirmed, and that of 0.6.0 with "Check for Updates". 0.7.0 and
-0.8.0 also run there, but how they were installed was not reported. Recovery and the automatic return were tried only in the emulator.
+installation of 0.2.2, 0.2.3, 0.3.0 and 0.4.0 from the SD card is confirmed, and that of 0.6.0 with "Check for Updates". 0.7.0, 0.8.0
+and 0.8.1 also run there, but how they were installed was not reported. Recovery and the automatic return were tried only in the emulator.
