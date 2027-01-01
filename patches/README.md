@@ -16,7 +16,7 @@ versions in [guidelines/VERSIONS.md](../guidelines/VERSIONS.md).
 | `crosspoint-08-sync-needs-tunnel` | Asks our module before each sync request, and shows why one was not sent | The requests start inside CrossPoint's sync code |
 | `crosspoint-09-catalogs-need-tunnel` | The same for lists, covers and books of catalogs, and stops a download that lost the tunnel | The requests start inside CrossPoint's catalog screen and download function |
 | `crosspoint-10-web-page-without-tunnel` | File Transfer and Calibre do not connect Tailscale, and the web page does not start while a tunnel is there | Both screens and the page are CrossPoint's |
-| `crosspoint-11-protect-settings-and-key` | Keeps `settings.json` and `tailscale-key.txt` out of reach of the web page and of plugins | The list of protected files is CrossPoint's |
+| `crosspoint-11-protect-settings-and-key` | Keeps `settings.json` and `tailscale-key.txt` out of reach of the web page and of plugins, also with Tailscale off | The list of protected files is CrossPoint's |
 | `microlink-01-wipe-temporary-secrets` | Overwrites the buffers that held the auth key and one handshake value before they are released | They are private to MicroLink |
 | `microlink-02-relay-region` | Lets the program choose the relay region when MicroLink starts, not only when it is compiled | MicroLink reads a compiled constant |
 | `microlink-03-external-task-stacks` | Puts the stacks of three of MicroLink's four tasks, 34 KB, in external memory | MicroLink creates its own tasks |

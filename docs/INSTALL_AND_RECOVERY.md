@@ -14,7 +14,10 @@ for the reader in the browser's list of devices. Then cancel, without writing an
 | The reader appears | Automatic return, recovery mode, and USB |
 | It never appears, with other cables and ports too: treat it as locked | Automatic return and recovery mode only |
 
-**With a locked reader, a failure that neither of the two catches leaves no known way out.** They are listed below, under "What
+**CrosScale can be installed on a locked reader** that already runs CrossPoint 2.1.0, because it installs from the SD card. It works
+on one: the owner of the reader used to test this project reports that its USB is locked.
+
+**The risk is higher there: a failure that neither of the two catches leaves no known way out.** They are listed below, under "What
 the automatic return does not catch". CrossPoint's README warns that firmware other than CrossPoint and CrossInk may leave a
 locked reader stuck. This project is CrossPoint with an addition, and keeps its update and recovery functions, but it is not the
 official build, so the warning applies.

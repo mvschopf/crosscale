@@ -11,7 +11,8 @@ Security fix: File Transfer no longer connects to your Tailscale network. Please
   page has no password, so somebody on the same Wi-Fi could turn plugins on and use the reader to reach servers in your
   Tailscale network.
 - Until you update, turn Tailscale off before you open File Transfer or Calibre. Keeping plugins off is not enough.
-- The settings file and the Tailscale key file can no longer be read or changed over Wi-Fi.
+- The settings file and the Tailscale key file can no longer be read or changed over Wi-Fi. This also applies with Tailscale off.
+  To copy or replace the settings file, put the SD card in a computer.
 - Sending books over the same Wi-Fi works as before. The page can no longer be opened from elsewhere through Tailscale.
 - With plugins on, somebody on the same Wi-Fi can still install one while File Transfer is open. Use only Wi-Fi that you trust.
 

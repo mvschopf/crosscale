@@ -9,7 +9,8 @@ BEFORE INSTALLING
 Version 0.8.1 works on one real reader, as its owner reported on 2026-12-31. Other
 units may differ. If the firmware crashes or freezes three times in a row while starting, the reader returns by itself to the
 firmware it had before. This does not catch every failure. With a reader whose USB is locked (some from third-party
-stores), a failure that escapes it may have no way out. Decide with that in mind.
+stores), a failure that escapes it may have no way out. Decide with that in mind. It does install on such a reader, from
+the SD card, if CrossPoint 2.1.0 is already there: the reader above is locked, as its owner reports.
 
 1. The official CrossPoint 2.1.0 must be installed and working. It is what the reader returns to.
 2. Try recovery mode once, now: with the reader asleep and the cable unplugged, hold the lower side button and Power

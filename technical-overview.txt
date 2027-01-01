@@ -75,7 +75,7 @@ Eleven small patches change CrossPoint, and five change MicroLink.
   08  asks our module before each sync request
   09  the same for catalogs, and stops a download that lost the tunnel
   10  keeps the tunnel away from File Transfer and Calibre
-  11  keeps the settings and the key file out of reach of the web page and plugins
+  11  keeps the settings and the key file out of reach of the web page and plugins, also with Tailscale off
   microlink-01  wipes the auth key and one handshake value from MicroLink's buffers
   microlink-02  lets the program choose the relay region
   microlink-03  puts three of MicroLink's four task stacks in external memory
@@ -171,7 +171,7 @@ Not tested:
   - Tailscale's own relays in regions other than Sao Paulo
   - KOReader's own sync server
   - a real Bluetooth remote, battery use, more than 10 minutes connected in a row
-  - recovery by USB on a real reader, and readers with locked USB
+  - recovery by USB on a real reader, and an unlocked reader (the owner reports that the one tested has locked USB)
 
 
 7. KNOWN LIMITS AND NEXT STEPS

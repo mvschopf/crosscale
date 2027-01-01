@@ -30,7 +30,7 @@ uses MicroLink directly.
 - Our code stays in `module/`. Never copy CrossPoint or MicroLink code into it.
 - Change the originals only where integration requires it, with one small documented patch per purpose.
 - The interface is never blocked by network work.
-- With Tailscale off, the reader behaves like the original CrossPoint.
+- With Tailscale off, the reader behaves like the original CrossPoint. Protected files are the one exception (decision 28).
 
 ## Connection states
 
@@ -208,6 +208,9 @@ from ESP-IDF's menuconfig, which this prebuilt core does not offer;
       there, and does not start if it cannot: after a failed time sync for a borrowed book, CrossPoint does not restart.
     - Plugins being off was no protection, because the page accepted a new `settings.json`. CrossPoint leaves that file open on purpose
       and has a test for it; patch 11 changes both. The key file is closed too, as it now stays on the card while the page is open.
+    - Both files stay closed with Tailscale off too, on purpose. Otherwise somebody on the same Wi-Fi could turn plugins on and install
+      one while Tailscale is off, and wait for it to be turned on. What is lost is reading, copying or replacing `settings.json` in the
+      browser; the SD card in a computer still works.
     - The page can no longer be opened from the tailnet. Nobody had asked for that, and it was never tested.
 
 ## Limits

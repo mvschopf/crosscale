@@ -29,7 +29,8 @@ server at home from any Wi-Fi, without opening it to the internet:
 - **Only when needed:** the connection starts with Wi-Fi and ends with it. Nothing runs while you read.
 - **Updates:** Settings > System > "Check for Updates" finds new versions here.
 
-With Tailscale off, the reader works like the original CrossPoint.
+With Tailscale off, the reader works like the original CrossPoint, with one exception on purpose: its web page never opens or
+replaces the settings file, `settings.json`. [Known risks](docs/RISKS.md) says why.
 
 ## Credits
 
@@ -47,7 +48,9 @@ CrosScale exists thanks to these two projects. It downloads them and adds its ow
 You need an **Xteink X4 Pro** with the official CrossPoint 2.1.0, a Tailscale account, and your server already in Tailscale.
 
 1. **Read [the installation guide](docs/INSTALL_AND_RECOVERY.md).** It has a check to do before installing, and the way back.
-   Take care with a reader whose USB is locked, as some units from third-party stores are: a rare failure could have no way out.
+   **A reader with locked USB**, as some units from third-party stores have, works too if it already runs CrossPoint 2.1.0, because
+   CrosScale installs from the SD card. Its owner reports that the reader used to test this project is locked. The risk is higher,
+   though: you cannot recover it over USB, so a rare failure could have no way out.
 2. **Download** `crosscale-<version>-x4pro.bin` from the [latest release](https://github.com/mvschopf/crosscale/releases/latest)
    and the official X4 Pro `.bin` from [CrossPoint 2.1.0](https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.1.0),
    which is your way back. Copy both to the SD card.
